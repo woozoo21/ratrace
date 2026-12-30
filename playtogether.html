@@ -120,7 +120,7 @@
   .hm-cover.done { opacity:0; visibility:hidden; }
   .hm-cover-brand { display:flex; align-items:center; gap:18px; font-size:64px; line-height:1; font-weight:800; font-style:italic; letter-spacing:4px; }
   .hm-cover .hm-logo { width:66px; }
-  .savePrivacy { font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:13px; line-height:1.45; color:rgba(255,255,255,.6); }
+  .savePrivacy { font-size:13px; line-height:1.5; color:#aaa; }
   .hm-fail { max-width:320px; margin:0 24px; text-align:center; font-size:16px; line-height:1.4; color:#ffd35a; }
   .hm-load { width:180px; height:2px; background:rgba(255,255,255,.12); }
   .hm-load b { display:block; width:0; height:100%; background:var(--teal); transition:width .3s ease-out; }
@@ -320,27 +320,25 @@
   #controls button { text-align:left; }
 
   /* Result card, on the right so it never covers the rat */
-  #win { position:absolute; right:12px; top:200px; width:320px; max-width:calc(100vw - 24px); display:none; flex-direction:column; gap:14px;
-    padding:20px; background:rgba(8,10,12,.9); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.14);
-    border-radius:12px; z-index:20; color:#fff; font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;
+  /* Result card: same look as the leaderboard (monospace, mint border, dark panel) */
+  #win { position:absolute; right:12px; top:200px; width:320px; max-width:calc(100vw - 24px); display:none; flex-direction:column; gap:12px;
+    padding:20px 22px; background:rgba(20,20,20,0.95); border:2px solid #9fe; border-radius:14px; z-index:20; color:#fff; font-size:14px;
     animation:mpPop .42s cubic-bezier(.2,.8,.2,1) both; }
   #winHead { display:flex; justify-content:space-between; align-items:baseline; }
-  #winHead span:first-child { font-size:14px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
-  #winTime { font-size:44px; line-height:1; font-weight:800; font-style:italic; color:#2de0c0; }
+  #winHead span:first-child { font-size:17px; font-weight:bold; color:#9fe; }
+  #winTime { font-size:28px; font-weight:bold; color:#2de0c0; }
   #winRows { display:flex; flex-direction:column; gap:4px; }
-  #win .cmp { font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; line-height:1.5; color:rgba(255,255,255,.72); font-variant-numeric:tabular-nums; }
-  #win .cmp b { font-weight:600; }
-  #winForm { display:flex; gap:8px; }
-  #win input { flex:1; min-width:0; height:46px; padding:0 14px; border-radius:8px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03);
-    color:#fff; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:16px; font-weight:500; outline:none; transition:border-color .2s, background .2s; }
-  #win input:focus { border-color:#2de0c0; background:rgba(45,224,192,.05); }
-  #win button { height:46px; padding:0 18px; border-radius:8px; font-family:inherit; font-size:17px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
-    border:0; background:#2de0c0; color:#04110e; transition:filter .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
-  #win button:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
-  #win button:disabled { opacity:.55; cursor:default; }
-  #win #againBtn { border:1px solid rgba(255,255,255,.14); background:none; color:#fff; font-weight:700; }
-  #win #againBtn:hover { background:rgba(255,255,255,.08); }
-  #saveMsg { min-height:18px; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; color:#9fe; }
+  #win .cmp { font-size:14px; line-height:1.6; color:#ccc; }
+  #win .cmp b { font-weight:normal; }
+  #winForm { display:flex; gap:6px; }
+  #win input { flex:1; min-width:0; padding:7px 10px; border-radius:5px; border:1px solid #555; background:#111; color:#fff; font-family:monospace; font-size:14px; outline:none; }
+  #win input:focus { border-color:#2de0c0; }
+  #win button { font-size:14px; padding:7px 14px; border-radius:6px; border:1px solid #2de0c0; background:#0f2a26; color:#2de0c0; }
+  #win button:hover:not(:disabled) { background:#14403a; }
+  #win button:disabled { opacity:.5; cursor:default; }
+  #win #againBtn { border-color:#555; background:#222; color:#fff; }
+  #win #againBtn:hover { background:#333; }
+  #saveMsg { min-height:16px; font-size:13px; color:#9fe; }
   #saveMsg:empty { display:none; }
 
   #gatehint { position:absolute; bottom:74px; left:50%; transform:translateX(-50%); display:none; color:#2de0c0; font-size:15px;
