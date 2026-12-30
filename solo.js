@@ -18,6 +18,7 @@ import {
   getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, orderBy, limit,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { getUid } from './auth.js';
+import { holdFocus, releaseFocus } from './dialog.js';
 
 let db;
 export function initSoloFirebase(fbApp) { db = getFirestore(fbApp); }
@@ -153,7 +154,7 @@ function setLevel(key) {
   bot = botOn ? botPlan(key) : null;                       // the bot stays on across restarts and levels
   if (!rival) notice = '';
   initSplits(cheeseCells.length);
-  show('board', false);
+  setBoard(false);
   restart();
   syncButtons();
   // Purple sectors need today's leaderboard; fetch it in the background.
@@ -306,7 +307,7 @@ function renderDaily(list, lvl, rows) {
       ghost = { name: s.name, time: s.time, frames: s.frames || [], splits: s.splits || [] };
       ghostOn = true;
       notice = `Racing ${s.name}'s ghost`;
-      show('board', false);
+      setBoard(false);
       restart();
       syncButtons();
     };
@@ -339,9 +340,16 @@ async function weeklyHtml() {
   return html + '</table>';
 }
 
+/** Open or close the leaderboard; while open, Tab stays inside it. */
+function setBoard(on) {
+  show('board', on);
+  if (on) holdFocus($('board'));
+  else releaseFocus($('board'));
+}
+
 function toggleBoard() {
   const open = $('board').style.display === 'block';
-  show('board', !open);
+  setBoard(!open);
   if (!open) renderBoard(levelKey);
 }
 
@@ -382,7 +390,7 @@ const BUTTONS = [
 
 /** Esc: close whatever is open first (leaderboard, More), otherwise back to the main menu. */
 function goMenu() {
-  if ($('board').style.display === 'block') { show('board', false); return; }
+  if ($('board').style.display === 'block') { setBoard(false); return; }
   if (document.body.classList.contains('menu-open')) { document.body.classList.remove('menu-open'); return; }
   window.showScreen('start');
 }
@@ -414,7 +422,7 @@ function buildControls() {
 }
 
 function bindOnce() {
-  $('boardClose').onclick = () => show('board', false);
+  $('boardClose').onclick = () => setBoard(false);
   $('board').querySelectorAll('.lvlbtns button').forEach((b) => { b.onclick = () => renderBoard(b.dataset.lvl); });
   $('saveBtn').onclick = saveScore;
   $('againBtn').onclick = () => restart();
@@ -489,7 +497,7 @@ export async function topRunToday() {
 /** Open the leaderboard without a run in progress (home menu). The engine must already be up. */
 export function openBoard(lvl = levelKey) {
   if (!built) { built = true; bindOnce(); }
-  show('board', true);
+  setBoard(true);
   renderBoard(lvl);
 }
 

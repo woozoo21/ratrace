@@ -21,6 +21,7 @@ import {
   getDatabase, ref, get, set, update, remove, onValue, onDisconnect, runTransaction, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 import { getUid } from './auth.js';
+import { holdFocus, releaseFocus } from './dialog.js';
 
 const COLORS = ['#ff4444', '#44aaff', '#ff44ff', '#ffaa00', '#00ffaa', '#ff8844', '#44ffff', '#ffff44', '#aa44ff', '#44ff44'];
 const LEVELS = {
@@ -125,11 +126,11 @@ function askName() {
     const input = $('nameModalInput');
     input.value = store.get(NAME_KEY) || '';
     show('nameModal', true, 'flex');
-    input.focus();
+    holdFocus($('nameModal'), input);
     const close = (name) => {
       const modal = $('nameModal');
       modal.classList.add('closing');                      // fade out, then hide
-      setTimeout(() => { show('nameModal', false); modal.classList.remove('closing'); resolve(name); }, 180);
+      setTimeout(() => { show('nameModal', false); modal.classList.remove('closing'); releaseFocus(modal); resolve(name); }, 180);
     };
     const ok = () => {
       const name = cleanName(input.value);
@@ -218,6 +219,7 @@ export function leaveRoom() {
   if (race) stopLoop();
   room = null; race = null; rk = ''; players = {}; cheeseRaw = null; starting = false;
   for (const id of ['mpHud', 'countdown', 'cheeseNotif', 'mpResultsModal']) show(id, false);
+  releaseFocus($('mpResultsModal'));
 }
 
 /** Lobby UI hooks: onPlayers(list, isHost), onLevel(level), onRaceStart(). */
@@ -292,6 +294,7 @@ function beginRound(r) {
   initEngine($('gameScreen'));
   show('mpHud', true);
   show('mpResultsModal', false);
+  releaseFocus($('mpResultsModal'));
   show('cheeseNotif', false);
 
   // Everyone derives the identical maze from the shared seed.
@@ -457,6 +460,7 @@ function showResults() {
   }
   $('mpResultsList').innerHTML = html + '<div id="mpResultsFooter"></div>';
   show('mpResultsModal', true);
+  holdFocus($('mpResultsModal'));
   renderResultsFooter();
 }
 

@@ -560,7 +560,7 @@
     </div>
     <button id="menuToggle">More</button>
   </div>
-  <div id="win">
+  <div id="win" role="region" aria-label="Run finished" aria-live="polite">
     <div id="winHead"><span>FINISHED</span><span id="winTime"></span></div>
     <div id="winRows"></div>
     <div id="winForm">
@@ -571,8 +571,8 @@
     <div id="saveMsg"></div>
     <div class="savePrivacy">Your name and time are shown publicly on today's leaderboard.</div>
   </div>
-  <div id="board" class="modal">
-    <h3>🏆 Leaderboard</h3>
+  <div id="board" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <h3 id="boardTitle">🏆 Leaderboard</h3>
     <div class="lvlbtns">
       <button data-lvl="easy">Easy</button>
       <button data-lvl="medium">Medium</button>
@@ -582,7 +582,7 @@
     <div id="boardList"></div>
     <button class="close" id="boardClose">Close</button>
   </div>
-  <div id="mpResultsModal" class="modal"><div id="mpResultsList"></div></div>
+  <div id="mpResultsModal" class="modal" role="dialog" aria-modal="true" aria-label="Round results"><div id="mpResultsList"></div></div>
   <div id="loading">Loading scene…</div>
 </div>
 
