@@ -38,9 +38,9 @@ export function levelSeed(ymd, lvl) {
 /** localStorage prefix for saved ghosts; bump when daily mazes change. */
 export const GHOST_PREFIX = 'ratrace_ghost_v3_';
 
-/** Local calendar day as YYYYMMDD — the daily maze seed. */
+/** UTC calendar day as YYYYMMDD, so everyone gets the same daily maze at the same moment. */
 export function dateSeed(d = new Date()) {
-  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 }
 
 // ── Maze ─────────────────────────────────────────────────────

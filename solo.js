@@ -22,8 +22,9 @@ let db;
 export function initSoloFirebase(fbApp) { db = getFirestore(fbApp); }
 
 // ── Daily mazes ──────────────────────────────────────────────
-const TODAY  = dateSeed();
-const MONDAY = (() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; })();
+// Fixed at page load: a tab left open past UTC midnight stays on the day it started.
+export const TODAY = dateSeed();
+const MONDAY = (() => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d; })();
 const LEVELS = {
   easy:   { label: 'Easy',   par: 20, seed: levelSeed(TODAY, 'easy'), cheese: 7,  spread: false },
   medium: { label: 'Medium', par: 35, seed: levelSeed(TODAY, 'medium'), cheese: 14, spread: false },
@@ -306,14 +307,14 @@ function renderDaily(list, lvl, rows) {
 
 async function weeklyHtml() {
   const days = await Promise.all(Array.from({ length: 7 }, async (_, i) => {
-    const d = new Date(MONDAY); d.setDate(MONDAY.getDate() + i);
+    const d = new Date(MONDAY); d.setUTCDate(MONDAY.getUTCDate() + i);
     const seed = dateSeed(d);
     let rows = [];
     try {
       const snap = await getDocs(query(collection(db, 'scores'), where('date', '==', seed), orderBy('time'), limit(3)));
       rows = snap.docs.map(x => x.data());
     } catch (e) { console.error(e); }
-    return { name: d.toLocaleDateString(undefined, { weekday: 'short' }), today: seed === TODAY, rows };
+    return { name: d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }), today: seed === TODAY, rows };
   }));
   let html = '<p style="color:#9fe;margin-bottom:10px">This week: top 3 each day</p><table class="weekTable"><tr><td></td>';
   for (const d of days) html += `<th style="color:${d.today ? '#2de0c0' : '#9fe'}">${d.name}</th>`;

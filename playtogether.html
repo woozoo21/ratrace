@@ -515,10 +515,10 @@
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
-import { startSolo, stopSolo, initSoloFirebase, openBoard, soloPrefs, topRunToday } from './solo.js';
+import { startSolo, stopSolo, initSoloFirebase, openBoard, soloPrefs, topRunToday, TODAY } from './solo.js';
 import { startHome, stopHome, SHOT_COUNT } from './menu.js';
 import { settings, setNight, setMinimap } from './engine.js';
-import { dateSeed, GHOST_PREFIX } from './core.js';
+import { GHOST_PREFIX } from './core.js';
 import { createRoom, joinRoom, leaveRoom, setLobbyHandlers, setRoomLevel, startMatch, initMultiFirebase } from './multi.js';
 
 const fbApp = initializeApp({
@@ -668,10 +668,10 @@ function refreshHome() {
     $('hmTop').hidden = !top;
     if (top) $('hmTopName').textContent = top.name;
   }).catch(() => {});
-  $('hmDate').textContent = 'Daily · ' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  $('hmDate').textContent = 'Daily · ' + new Date(Date.UTC(TODAY / 1e4 | 0, (TODAY / 100 | 0) % 100 - 1, TODAY % 100)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   for (const b of hmLevels.querySelectorAll('.hm-item')) {
     let best = null;
-    try { best = JSON.parse(localStorage.getItem(`${GHOST_PREFIX}${dateSeed()}_${b.dataset.lvl}`)); } catch { /* no best yet */ }
+    try { best = JSON.parse(localStorage.getItem(`${GHOST_PREFIX}${TODAY}_${b.dataset.lvl}`)); } catch { /* no best yet */ }
     b.querySelector('small').textContent = best && best.time ? `Best ${best.time.toFixed(2)}` : '';
   }
   toggles.forEach((b) => b.setAttribute('aria-pressed', SETTINGS[b.dataset.set][0]()));
