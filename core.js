@@ -27,6 +27,17 @@ export function makeRNG(seed) {
   };
 }
 
+/** Seed for one level of one day. Hashing date + level keeps neighbouring days
+ *  and levels independent (plain YYYYMMDD + n made today's Medium tomorrow's Easy). */
+export function levelSeed(ymd, lvl) {
+  let h = 0x811C9DC5;
+  for (const ch of `ratrace:${ymd}:${lvl}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+  return Math.floor(makeRNG(h)() * 4294967296) >>> 0;
+}
+
+/** localStorage prefix for saved ghosts; bump when daily mazes change. */
+export const GHOST_PREFIX = 'ratrace_ghost_v3_';
+
 /** Local calendar day as YYYYMMDD — the daily maze seed. */
 export function dateSeed(d = new Date()) {
   return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();

@@ -518,7 +518,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebas
 import { startSolo, stopSolo, initSoloFirebase, openBoard, soloPrefs, topRunToday } from './solo.js';
 import { startHome, stopHome, SHOT_COUNT } from './menu.js';
 import { settings, setNight, setMinimap } from './engine.js';
-import { dateSeed } from './core.js';
+import { dateSeed, GHOST_PREFIX } from './core.js';
 import { createRoom, joinRoom, leaveRoom, setLobbyHandlers, setRoomLevel, startMatch, initMultiFirebase } from './multi.js';
 
 const fbApp = initializeApp({
@@ -671,7 +671,7 @@ function refreshHome() {
   $('hmDate').textContent = 'Daily · ' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   for (const b of hmLevels.querySelectorAll('.hm-item')) {
     let best = null;
-    try { best = JSON.parse(localStorage.getItem(`ratrace_ghost_v2_${dateSeed()}_${b.dataset.lvl}`)); } catch { /* no best yet */ }
+    try { best = JSON.parse(localStorage.getItem(`${GHOST_PREFIX}${dateSeed()}_${b.dataset.lvl}`)); } catch { /* no best yet */ }
     b.querySelector('small').textContent = best && best.time ? `Best ${best.time.toFixed(2)}` : '';
   }
   toggles.forEach((b) => b.setAttribute('aria-pressed', SETTINGS[b.dataset.set][0]()));

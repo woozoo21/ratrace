@@ -8,7 +8,7 @@ import {
   scene, player, settings,
 } from './engine.js';
 import {
-  dateSeed, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName,
+  dateSeed, levelSeed, GHOST_PREFIX, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName,
 } from './core.js';
 import { planBotRun } from './bot.js';
 import {
@@ -25,12 +25,11 @@ export function initSoloFirebase(fbApp) { db = getFirestore(fbApp); }
 const TODAY  = dateSeed();
 const MONDAY = (() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; })();
 const LEVELS = {
-  easy:   { label: 'Easy',   par: 20, seed: TODAY,     cheese: 7,  spread: false },
-  medium: { label: 'Medium', par: 35, seed: TODAY + 1, cheese: 14, spread: false },
-  hard:   { label: 'Hard',   par: 55, seed: TODAY + 2, cheese: 14, spread: true  },
+  easy:   { label: 'Easy',   par: 20, seed: levelSeed(TODAY, 'easy'), cheese: 7,  spread: false },
+  medium: { label: 'Medium', par: 35, seed: levelSeed(TODAY, 'medium'), cheese: 14, spread: false },
+  hard:   { label: 'Hard',   par: 55, seed: levelSeed(TODAY, 'hard'), cheese: 14, spread: true  },
 };
 const MAZE_CELLS    = 6;
-const GHOST_PREFIX  = 'ratrace_ghost_v2_';
 const NAME_KEY      = 'ratrace_username';
 const RECORD_EVERY  = 3;      // physics ticks between recorded frames (20 Hz)
 const BOARD_TTL_MS  = 30000;
