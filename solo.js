@@ -336,7 +336,7 @@ async function weeklyHtml() {
     for (const d of days) {
       const e = d.rows[rank];
       html += '<td>' + (e ? `${escapeHtml(e.name)}<br><span style="color:#2de0c0;font-size:11px">${e.time.toFixed(2)}s</span>`
-                          : '<span style="color:#555">·</span>') + '</td>';
+                          : '<span style="color:#555">–</span>') + '</td>';
     }
     html += '</tr>';
   });
