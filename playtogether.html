@@ -287,21 +287,26 @@
     border-radius:8px; z-index:10; }
 
   /* Bottom bar: the buttons you use most; everything else behind "More" */
-  #bottomBar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:none; align-items:center; gap:6px; padding:6px;
-    background:rgba(12,14,18,0.88); border:1px solid #333; border-radius:6px; z-index:40; }
+  #bottomBar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:none; align-items:center; gap:4px; padding:5px;
+    background:rgba(8,10,12,.84); border:1px solid rgba(255,255,255,.14); border-radius:12px; z-index:40;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
   body.solo #bottomBar { display:flex; }
   #barPanel { display:contents; }
-  #barMain { display:flex; gap:6px; }
-  #bottomBar button { background:#222; color:#fff; border:1px solid #555; border-radius:6px; padding:8px 12px; font-size:13px; white-space:nowrap; }
-  #bottomBar button:hover { background:#333; }
-  #bottomBar kbd { display:inline-block; margin-left:8px; min-width:18px; padding:0 4px; font-family:monospace; font-size:11px; line-height:16px;
-    text-align:center; color:#ccc; background:#111; border:1px solid #666; border-bottom-width:2px; border-radius:3px; }
-  #controls button { display:flex; justify-content:space-between; align-items:center; }
-  #bottomBar button.active { border-color:#2de0c0; color:#2de0c0; background:#0f2a26; }
-  #btn-hard, #btn-menu { margin-right:10px; }
+  #barMain { display:flex; gap:4px; }
+  #bottomBar button { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:0; border-radius:8px; background:none;
+    color:rgba(255,255,255,.8); font-family:inherit; font-size:17px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap;
+    transition:background .2s, color .2s; }
+  #bottomBar button:hover { background:rgba(255,255,255,.08); color:#fff; }
+  #bottomBar kbd { display:inline-block; margin-left:8px; min-width:20px; padding:1px 5px; font-family:inherit; font-size:13px; font-weight:600;
+    letter-spacing:.5px; line-height:16px; text-align:center; color:rgba(255,255,255,.72); background:rgba(255,255,255,.1); border-radius:4px; }
+  #controls button { justify-content:space-between; }
+  #bottomBar button.active { background:rgba(45,224,192,.16); color:#2de0c0; }
+  #btn-hard, #btn-menu { margin-right:9px; position:relative; }
+  #btn-hard::after, #btn-menu::after { content:''; position:absolute; right:-7px; top:10px; bottom:10px; width:1px; background:rgba(255,255,255,.14); }
   #btn-menu::before { content:'←'; margin-right:6px; opacity:.7; }
-  #controls { position:absolute; right:0; bottom:calc(100% + 6px); width:230px; display:none; flex-direction:column; gap:6px; padding:8px;
-    background:rgba(12,14,18,0.95); border:1px solid #333; border-radius:6px; }
+  #controls { position:absolute; right:0; bottom:calc(100% + 8px); width:250px; display:none; flex-direction:column; gap:2px; padding:5px;
+    background:rgba(8,10,12,.94); border:1px solid rgba(255,255,255,.14); border-radius:12px; }
   body.menu-open #controls { display:flex; }
   #controls button { text-align:left; }
 
@@ -385,6 +390,9 @@
     #barMain { flex-wrap:wrap; }
     #barMain button { flex:1 1 80px; }
     #btn-hard, #btn-menu { margin-right:0; }
+    #btn-hard::after, #btn-menu::after { display:none; }
+    #menuToggle { background:rgba(8,10,12,.84) !important; border:1px solid rgba(255,255,255,.14) !important; }
+    #barPanel { background:rgba(8,10,12,.94); border-color:rgba(255,255,255,.14); border-radius:12px; }
     #controls, body.menu-open #controls { position:static; display:flex; flex-direction:row; flex-wrap:wrap; width:auto; padding:0; background:none; border:0; }
     #controls button { flex:1 1 120px; }
     #win { top:auto; bottom:10px; }
