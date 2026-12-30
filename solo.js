@@ -450,7 +450,7 @@ function bindOnce() {
 
 // ── Loop ─────────────────────────────────────────────────────
 function fixedStep(dt) {
-  stepPlayer(dt);
+  if (!finished) stepPlayer(dt);                          // the rat stays put once the run is over
   if (!started && Math.abs(player.speed) > 0.5) started = true;
   if (!started || finished) return;
 
