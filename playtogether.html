@@ -101,7 +101,10 @@
   .hm-foot { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; padding:20px var(--pad);
     pointer-events:none; text-transform:uppercase; }
   #hmDesc { font-size:16px; font-weight:600; letter-spacing:1.5px; color:#d5dcda; min-height:20px; }
-  .hm-hint { font-size:12px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
+  .hm-sep { width:1px; height:13px; margin:0 10px; background:rgba(255,255,255,.28); }
+  #level { display:inline-flex; align-items:center; }
+  #level .hm-sep { height:11px; margin:0 8px; }
+  .hm-hint { display:flex; align-items:center; font-size:12px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
 
   .hm-ticks { display:flex; justify-content:flex-end; gap:5px; margin-bottom:9px; }
   .hm-ticks span { position:relative; width:22px; height:2px; background:rgba(255,255,255,.22); overflow:hidden; }
@@ -401,7 +404,7 @@
     <div id="hmDesc"></div>
     <div>
       <div class="hm-ticks" id="hmTicks"></div>
-      <div class="hm-hint">↑ ↓ Select &nbsp;·&nbsp; Enter Confirm</div>
+      <div class="hm-hint">↑ ↓ Select<span class="hm-sep"></span>Enter Confirm</div>
     </div>
   </footer>
 
@@ -724,7 +727,11 @@ function refreshHome() {
     $('hmTop').hidden = !top;
     if (top) $('hmTopName').textContent = top.name;
   }).catch(() => {});
-  $('hmDate').textContent = 'Daily · ' + new Date(Date.UTC(TODAY / 1e4 | 0, (TODAY / 100 | 0) % 100 - 1, TODAY % 100)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const day = new Date(Date.UTC(TODAY / 1e4 | 0, (TODAY / 100 | 0) % 100 - 1, TODAY % 100)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const sep = document.createElement('span');
+  sep.className = 'hm-sep';
+  sep.setAttribute('aria-hidden', 'true');
+  $('hmDate').replaceChildren('Daily', sep, day);
   for (const b of hmLevels.querySelectorAll('.hm-item')) {
     let best = null;
     try { best = JSON.parse(store.get(`${GHOST_PREFIX}${TODAY}_${b.dataset.lvl}`)); } catch { /* no best yet */ }
