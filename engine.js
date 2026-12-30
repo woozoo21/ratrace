@@ -376,7 +376,17 @@ const mctx = miniCanvas.getContext('2d');
 const miniBase = document.createElement('canvas');
 let miniScale = 1, miniOx = 0, miniOy = 0;
 
+/** Match the canvas to its on-screen size times the screen's pixel density, so the map is sharp on Retina screens. */
+function sizeMinimap() {
+  const cs = getComputedStyle(miniCanvas);
+  const css = miniCanvas.clientWidth || (parseFloat(cs.width) - 2 * (parseFloat(cs.borderLeftWidth) || 0)) || 166;
+  const px = Math.round(css * Math.min(window.devicePixelRatio || 1, 3));
+  if (miniCanvas.width !== px) miniCanvas.width = miniCanvas.height = px;
+}
+window.addEventListener('resize', () => { if (maze) drawMinimapBase(); });
+
 function drawMinimapBase() {
+  sizeMinimap();
   const W = miniBase.width = miniCanvas.width, H = miniBase.height = miniCanvas.height;
   const ctx = miniBase.getContext('2d');
   const s = miniScale = Math.min(W / maze.gw, H / maze.gh);
