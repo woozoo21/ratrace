@@ -4,7 +4,7 @@
 
 import {
   initEngine, startLoop, setMaze, setCheeses, removeCheese, touchedCheese, atGate, setGateOpen,
-  resetPlayer, stepPlayer, makeRat, setNight, setMinimap, currentCamOffset,
+  resetPlayer, stepPlayer, makeRat, setMinimap, currentCamOffset,
   scene, player, settings,
 } from './engine.js';
 import {
@@ -374,7 +374,6 @@ const BUTTONS = [
   ['follow',  'f', () => `Follow cam: ${onOff(settings.followCam)}`, () => { settings.followCam = !settings.followCam; }],
   ['savecam', '',  () => (settings.camOffset ? 'Camera saved' : 'Save camera'),
                    () => { settings.camOffset = settings.camOffset ? null : currentCamOffset(); }],
-  ['night',   'n', () => `Night: ${onOff(settings.night)}`, () => setNight(!settings.night)],
   ['minimap', 'm', () => `Minimap: ${onOff(settings.minimap)}`, () => setMinimap(!settings.minimap)],
   ['splits',  't', () => `Sectors: ${onOff(splitsOn)}`, () => { splitsOn = !splitsOn; setSplitsVisible(splitsOn); }],
 ];

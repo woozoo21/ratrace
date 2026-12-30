@@ -418,7 +418,7 @@
       <button class="hm-item" style="--i:1" data-act="multi" data-desc="Race friends in real time. 3 rounds, most points wins">Multiplayer</button>
       <button class="hm-item" style="--i:2" data-act="board" data-desc="Today's fastest rats, and this week's podiums">Leaderboard</button>
       <button class="hm-item" style="--i:3" data-act="how" data-desc="Controls and rules">How to play</button>
-      <button class="hm-item" style="--i:4" data-act="settings" data-desc="Night mode, minimap, ghost, sectors">Settings</button>
+      <button class="hm-item" style="--i:4" data-act="settings" data-desc="Minimap, ghost, sectors">Settings</button>
     </div>
   </nav>
 
@@ -445,7 +445,6 @@
     </section>
     <section data-panel="settings">
       <h3>Settings</h3>
-      <button class="hm-toggle" data-set="night">Night mode<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="minimap">Minimap<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="ghost">Ghost<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="splits">Sector times<span class="hm-switch"></span></button>
@@ -622,7 +621,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import { startSolo, stopSolo, initSoloFirebase, openBoard, soloPrefs, topRunToday, TODAY } from './solo.js';
 import { startHome, stopHome, SHOT_COUNT } from './menu.js';
-import { settings, setNight, setMinimap } from './engine.js';
+import { settings, setMinimap } from './engine.js';
 import { GHOST_PREFIX, store } from './core.js';
 import { initAuth } from './auth.js';
 import { createRoom, joinRoom, leaveRoom, setLobbyHandlers, setRoomLevel, startMatch, initMultiFirebase } from './multi.js';
@@ -783,7 +782,6 @@ window.addEventListener('keydown', (e) => {
 });
 
 const SETTINGS = {
-  night:   [() => settings.night,   (v) => setNight(v)],
   minimap: [() => settings.minimap, (v) => setMinimap(v)],
   ghost:   [() => soloPrefs.ghost,  (v) => { soloPrefs.ghost = v; }],
   splits:  [() => soloPrefs.splits, (v) => { soloPrefs.splits = v; }],
