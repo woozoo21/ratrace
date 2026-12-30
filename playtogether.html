@@ -117,7 +117,7 @@
   .hm-cover.done { opacity:0; visibility:hidden; }
   .hm-cover-brand { display:flex; align-items:center; gap:18px; font-size:64px; line-height:1; font-weight:800; font-style:italic; letter-spacing:4px; }
   .hm-cover .hm-logo { width:66px; }
-  .savePrivacy { margin-top:6px; font-size:11px; opacity:.6; }
+  .savePrivacy { font-size:13px; line-height:1.5; color:#aaa; }
   .hm-fail { max-width:320px; margin:0 24px; text-align:center; font-size:16px; line-height:1.4; color:#ffd35a; }
   .hm-load { width:180px; height:2px; background:rgba(255,255,255,.12); }
   .hm-load b { display:block; width:0; height:100%; background:var(--teal); transition:width .3s ease-out; }
@@ -262,17 +262,25 @@
   #controls button { text-align:left; }
 
   /* Result card, on the right so it never covers the rat */
-  #win { position:absolute; right:10px; top:200px; width:300px; max-width:calc(100vw - 20px); display:none; flex-direction:column; gap:10px;
-    padding:16px; background:rgba(12,14,18,0.94); border:1px solid #333; border-top:4px solid #2de0c0; border-radius:6px; z-index:20; font-size:13px; }
-  #winHead { display:flex; justify-content:space-between; align-items:baseline; font-size:22px; font-weight:bold; letter-spacing:1px; }
-  #winTime { color:#2de0c0; }
+  /* Result card: same look as the leaderboard (monospace, dark panel, thin border) */
+  #win { position:absolute; right:12px; top:200px; width:320px; max-width:calc(100vw - 24px); display:none; flex-direction:column; gap:12px;
+    padding:20px 22px; background:rgba(20,20,20,0.95); border:1px solid rgba(255,255,255,.14); border-radius:14px; z-index:20; color:#fff; font-size:14px; }
+  #winHead { display:flex; justify-content:space-between; align-items:baseline; }
+  #winHead span:first-child { font-size:17px; font-weight:bold; color:#9fe; }
+  #winTime { font-size:28px; font-weight:bold; color:#2de0c0; }
   #winRows { display:flex; flex-direction:column; gap:4px; }
+  #win .cmp { font-size:14px; line-height:1.6; color:#ccc; }
+  #win .cmp b { font-weight:normal; }
   #winForm { display:flex; gap:6px; }
-  #win input { flex:1; min-width:0; font-family:monospace; font-size:14px; padding:8px 10px; border-radius:6px; border:1px solid #888; background:#111; color:#fff; }
-  #win button { font-size:13px; padding:8px 12px; border-radius:6px; border:1px solid #2de0c0; background:#0f2a26; color:#2de0c0; }
-  #win button:disabled { opacity:0.5; }
-  #againBtn { border-color:#555 !important; background:#222 !important; color:#fff !important; }
-  #saveMsg { color:#9fe; min-height:16px; }
+  #win input { flex:1; min-width:0; padding:7px 10px; border-radius:5px; border:1px solid #555; background:#111; color:#fff; font-family:monospace; font-size:14px; outline:none; }
+  #win input:focus { border-color:#2de0c0; }
+  #win button { font-size:14px; padding:7px 14px; border-radius:6px; border:1px solid #2de0c0; background:#0f2a26; color:#2de0c0; }
+  #win button:hover:not(:disabled) { background:#14403a; }
+  #win button:disabled { opacity:.5; cursor:default; }
+  #win #againBtn { border-color:#555; background:#222; color:#fff; }
+  #win #againBtn:hover { background:#333; }
+  #saveMsg { min-height:16px; font-size:13px; color:#9fe; }
+  #saveMsg:empty { display:none; }
 
   #gatehint { position:absolute; bottom:74px; left:50%; transform:translateX(-50%); display:none; color:#2de0c0; font-size:15px;
     background:rgba(0,0,0,0.6); padding:8px 14px; border-radius:8px; z-index:10; pointer-events:none; white-space:nowrap; }
@@ -285,7 +293,7 @@
   /* ── Modals ── */
   .modal { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:none; color:#fff; font-size:14px;
     background:rgba(20,20,20,0.95); border-radius:14px; z-index:45; max-height:86vh; max-width:calc(100vw - 20px); overflow-y:auto; }
-  #board { padding:20px 26px; border:2px solid #9fe; min-width:min(340px,calc(100vw - 20px)); }
+  #board { padding:20px 26px; border:1px solid rgba(255,255,255,.14); min-width:min(340px,calc(100vw - 20px)); }
   #board h3 { margin-bottom:10px; color:#9fe; }
   #board ol { padding-left:24px; line-height:1.9; margin:6px 0; }
   #board .lvlbtns { margin-bottom:10px; }
