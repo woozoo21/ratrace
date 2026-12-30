@@ -102,7 +102,7 @@
   .hm-foot { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; padding:20px var(--pad);
     pointer-events:none; text-transform:uppercase; }
   #hmDesc { font-size:16px; font-weight:600; letter-spacing:1.5px; color:#d5dcda; min-height:20px; }
-  .hm-hint { font-size:12px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
+  .hm-hint { display:flex; align-items:center; font-size:13px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
 
   .hm-ticks { display:flex; justify-content:flex-end; gap:5px; margin-bottom:9px; }
   .hm-ticks span { position:relative; width:22px; height:2px; background:rgba(255,255,255,.22); overflow:hidden; }
@@ -136,6 +136,8 @@
     .hm-panel { left:16px; top:64px; }
   }
   @media (pointer:coarse), (max-width:700px) { .hm-hint { display:none; } }
+  /* Touch screens have no keys: hide the key caps on buttons. */
+  @media (hover:none) and (pointer:coarse) { #bottomBar kbd { display:none; } }
   @media (prefers-reduced-motion:reduce) {
     #startScreen.ready .hm-item { animation:none; }
     .hm-cut { display:none; }
@@ -463,7 +465,7 @@
     <div id="hmDesc"></div>
     <div>
       <div class="hm-ticks" id="hmTicks"></div>
-      <div class="hm-hint">↑ ↓ Select &nbsp;·&nbsp; Enter Confirm</div>
+      <div class="hm-hint">↑ ↓ Select<span class="hm-sep"></span>Enter Confirm</div>
     </div>
   </footer>
 
