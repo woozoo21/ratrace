@@ -124,7 +124,10 @@ function showLastSector(info) {
 
 // ── Race lifecycle ───────────────────────────────────────────
 function showPar() {
-  $('level').textContent = `${LEVELS[levelKey].label} · Daily`;
+  const sep = document.createElement('span');
+  sep.className = 'hm-sep';
+  sep.setAttribute('aria-hidden', 'true');
+  $('level').replaceChildren(LEVELS[levelKey].label, sep, 'Daily');
   $('parLabel').textContent = `Par ${par}s`;
   $('qLevel').textContent = LEVELS[levelKey].label;
   updateSideHud();

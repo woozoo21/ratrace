@@ -105,6 +105,8 @@
   .hm-foot { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; padding:20px var(--pad);
     pointer-events:none; text-transform:uppercase; }
   #hmDesc { font-size:16px; font-weight:600; letter-spacing:1.5px; color:#d5dcda; min-height:20px; }
+  .hm-sectors li { display:flex; align-items:center; gap:10px; }
+  .hm-dot { width:10px; height:10px; border-radius:2px; flex:none; }
   .hm-hint { display:flex; align-items:center; font-size:13px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
 
   .hm-ticks { display:flex; justify-content:flex-end; gap:5px; margin-bottom:9px; }
@@ -139,8 +141,6 @@
     .hm-panel { left:16px; top:64px; }
   }
   @media (pointer:coarse), (max-width:700px) { .hm-hint { display:none; } }
-  /* Touch screens have no keys: hide the key caps on buttons. */
-  @media (hover:none) and (pointer:coarse) { #bottomBar kbd { display:none; } }
   @media (prefers-reduced-motion:reduce) {
     #startScreen.ready .hm-item { animation:none; }
     .hm-cut { display:none; }
@@ -241,6 +241,8 @@
     border-radius:6px; overflow:hidden; pointer-events:none; z-index:10; font-size:13px; }
   .tower-head { display:flex; justify-content:space-between; align-items:baseline; padding:8px 12px 0; color:#9fe; font-size:13px;
     letter-spacing:1px; text-transform:uppercase; }
+  #level { display:inline-flex; align-items:center; }
+  #level .hm-sep { height:11px; margin:0 8px; }
   .tower-main { display:flex; justify-content:space-between; align-items:baseline; padding:0 12px 8px; }
   #mpTimer { font-size:38px; font-weight:bold; line-height:1.1; color:#2de0c0; }
   #info .tower-head { padding-bottom:8px; }
@@ -306,6 +308,8 @@
   #bottomBar kbd { display:inline-block; margin-left:8px; min-width:20px; padding:1px 5px; font-family:inherit; font-size:13px; font-weight:600;
     letter-spacing:.5px; line-height:16px; text-align:center; color:rgba(255,255,255,.72); background:rgba(255,255,255,.1); border-radius:4px; }
   #controls button { justify-content:space-between; }
+  /* Touch screens have no keys: hide the key caps on buttons. */
+  @media (hover:none) and (pointer:coarse) { #bottomBar kbd { display:none; } }
   #bottomBar button.active { background:rgba(45,224,192,.16); color:#2de0c0; }
   #btn-hard, #btn-menu { margin-right:9px; position:relative; }
   #btn-hard::after, #btn-menu::after { content:''; position:absolute; right:-7px; top:10px; bottom:10px; width:1px; background:rgba(255,255,255,.14); }
@@ -453,7 +457,13 @@
       <h4>Racing</h4>
       <ul>
         <li>Your best run comes back as a ghost to beat</li>
-        <li>Sectors turn green for a personal best, purple for the day's best</li>
+      </ul>
+      <h4>Sectors</h4>
+      <p class="hm-sectors">Each cheese ends a sector, and the last one ends at the gate. Like F1 timing:</p>
+      <ul class="hm-sectors">
+        <li><span class="hm-dot" style="background:#b06cff"></span>Purple: fastest of anyone today</li>
+        <li><span class="hm-dot" style="background:#35d06b"></span>Green: faster than your best run</li>
+        <li><span class="hm-dot" style="background:#ffcc00"></span>Yellow: slower than your best run</li>
       </ul>
     </section>
     <section data-panel="settings">
