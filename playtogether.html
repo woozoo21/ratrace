@@ -455,6 +455,8 @@
     </section>
     <section data-panel="settings">
       <h3>Settings</h3>
+      <!-- Night mode is off for now (see solo.js BUTTONS). -->
+      <!-- <button class="hm-toggle" data-set="night">Night mode<span class="hm-switch"></span></button> -->
       <button class="hm-toggle" data-set="minimap">Minimap<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="ghost">Ghost<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="splits">Sector times<span class="hm-switch"></span></button>
@@ -631,7 +633,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import { startSolo, stopSolo, initSoloFirebase, openBoard, soloPrefs, topRunToday, TODAY } from './solo.js';
 import { startHome, stopHome, SHOT_COUNT } from './menu.js';
-import { settings, setMinimap } from './engine.js';
+import { settings, setNight, setMinimap } from './engine.js';
 import { GHOST_PREFIX, store } from './core.js';
 import { initAuth } from './auth.js';
 import { createRoom, joinRoom, leaveRoom, setLobbyHandlers, setRoomLevel, startMatch, initMultiFirebase } from './multi.js';
@@ -792,6 +794,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 const SETTINGS = {
+  // night:   [() => settings.night,   (v) => setNight(v)],   // night mode is off for now
   minimap: [() => settings.minimap, (v) => setMinimap(v)],
   ghost:   [() => soloPrefs.ghost,  (v) => { soloPrefs.ghost = v; }],
   splits:  [() => soloPrefs.splits, (v) => { soloPrefs.splits = v; }],

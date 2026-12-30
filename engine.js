@@ -23,7 +23,7 @@ const CAM_BACK    = 14, CAM_HEIGHT = 10, CAM_FOLLOW_RATE = 5;
 // ── Shared state ─────────────────────────────────────────────
 export let renderer, scene, camera, orbit;
 export let maze = null;
-export const settings = { followCam: true, minimap: true, camOffset: null };
+export const settings = { night: false, followCam: true, minimap: true, camOffset: null };
 /** The local rat's physics state. */
 export const player = { x: 0, z: 0, yaw: 0, speed: 0 };
 /** Live cheeses: { r, c, x, z, mesh }. */
@@ -72,7 +72,7 @@ export function initEngine(container) {
     .setPath(`${ASSETS}/textures/cube/SwedishRoyalCastle/`)
     .load(['px.jpg', 'nx.jpg', 'py.jpg', 'ny.jpg', 'pz.jpg', 'nz.jpg'], hideLoading, undefined, () => {
       skybox = new THREE.Color(0x87b6e8);
-      scene.background = skybox; scene.environment = null;
+      if (!settings.night) { scene.background = skybox; scene.environment = null; }
       hideLoading();
     });
   skybox.colorSpace = THREE.SRGBColorSpace;
@@ -127,7 +127,7 @@ export function initEngine(container) {
       o.castShadow = true;
       for (const m of [].concat(o.material)) {
         if (m.color) m.color.lerp(new THREE.Color(0xffffff), 0.18);
-        if ('emissive' in m) { m.emissive = m.color.clone(); m.emissiveIntensity = CHEESE_GLOW; }
+        if ('emissive' in m) { m.emissive = m.color.clone(); m.emissiveIntensity = settings.night ? 0 : CHEESE_GLOW; }
         cheeseMats.push(m);
       }
     });
@@ -299,25 +299,38 @@ export function stepPlayer(dt, speedFactor = 1, frozen = false) {
 // ── Lighting ─────────────────────────────────────────────────
 const SUN_ANGLE = Math.PI / 2.3;
 
+export function setNight(on) {
+  settings.night = on;
+  applyLighting();
+}
+
 function applyLighting() {
-  const daylight = Math.max(0, Math.sin(SUN_ANGLE)), dusk = 1 - daylight;
-  scene.background  = skybox;
-  scene.environment = skybox.isTexture ? skybox : null;
-  for (const m of cheeseMats) m.emissiveIntensity = CHEESE_GLOW;
-  sun.intensity = 0.6 + daylight * 2.4;
-  sun.color.setHSL(0.09 + daylight * 0.04, 1.0, 0.45 + daylight * 0.2);
-  ambient.intensity = 0.25 + daylight * 0.25;
-  hemi.intensity = 0.3 + daylight * 0.5;
-  spot.angle = Math.PI / 6; spot.intensity = 50 + dusk * 70;
-  pointLamp.color.set(0xffaa55); pointLamp.intensity = dusk * 50; pointLamp.distance = 60;
-  scene.fog.color.set(0x0a0f25).lerp(new THREE.Color(0x9bc4e2), daylight);
-  scene.fog.near = 200; scene.fog.far = 900;
+  const night = settings.night;
+  scene.background  = night ? new THREE.Color(0x000000) : skybox;
+  scene.environment = night || !skybox.isTexture ? null : skybox;
+  for (const m of cheeseMats) m.emissiveIntensity = night ? 0 : CHEESE_GLOW;
+  if (night) {
+    sun.intensity = 0; ambient.intensity = 0.05; hemi.intensity = 0.03;
+    spot.angle = Math.PI / 10; spot.intensity = 420;
+    pointLamp.color.set(0xffe2b0); pointLamp.intensity = 18; pointLamp.distance = 14;
+    scene.fog.color.set(0x000000); scene.fog.near = 6; scene.fog.far = 30;
+  } else {
+    const daylight = Math.max(0, Math.sin(SUN_ANGLE)), dusk = 1 - daylight;
+    sun.intensity = 0.6 + daylight * 2.4;
+    sun.color.setHSL(0.09 + daylight * 0.04, 1.0, 0.45 + daylight * 0.2);
+    ambient.intensity = 0.25 + daylight * 0.25;
+    hemi.intensity = 0.3 + daylight * 0.5;
+    spot.angle = Math.PI / 6; spot.intensity = 50 + dusk * 70;
+    pointLamp.color.set(0xffaa55); pointLamp.intensity = dusk * 50; pointLamp.distance = 60;
+    scene.fog.color.set(0x0a0f25).lerp(new THREE.Color(0x9bc4e2), daylight);
+    scene.fog.near = 200; scene.fog.far = 900;
+  }
 }
 
 function followLights() {
   sun.position.set(view.x + Math.cos(SUN_ANGLE) * 60, Math.max(8, Math.sin(SUN_ANGLE) * 60), view.z + 25);
   sun.target.position.set(view.x, 0, view.z);
-  pointLamp.position.set(view.x, 12, view.z);
+  pointLamp.position.set(view.x, settings.night ? 3 : 12, view.z);
   spot.position.set(view.x, 16, view.z);
   spot.target.position.set(view.x, 0, view.z);
 }
