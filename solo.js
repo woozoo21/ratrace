@@ -283,7 +283,10 @@ async function saveScore() {
   }
 }
 
+let boardLevel = 'easy';      // the weekly view shows the level last picked on the board
+
 async function renderBoard(view) {
+  if (view !== 'weekly') boardLevel = view;
   const list = $('boardList');
   list.innerHTML = '<p style="color:#aaa">Loading…</p>';
   try {
@@ -322,12 +325,13 @@ async function weeklyHtml() {
     const seed = dateSeed(d);
     let rows = [];
     try {
-      const snap = await getDocs(query(collection(db, 'scores'), where('date', '==', seed), orderBy('time'), limit(3)));
+      const snap = await getDocs(query(collection(db, 'scores'),
+        where('lvl', '==', boardLevel), where('date', '==', seed), orderBy('time'), limit(3)));
       rows = snap.docs.map(x => x.data());
     } catch (e) { console.error(e); }
     return { name: d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }), today: seed === TODAY, rows };
   }));
-  let html = '<p style="color:#9fe;margin-bottom:10px">This week: top 3 each day</p><table class="weekTable"><tr><td></td>';
+  let html = `<p style="color:#9fe;margin-bottom:10px">This week on ${LEVELS[boardLevel].label}: top 3 each day</p><table class="weekTable"><tr><td></td>`;
   for (const d of days) html += `<th style="color:${d.today ? '#2de0c0' : '#9fe'}">${d.name}</th>`;
   html += '</tr>';
   ['🥇', '🥈', '🥉'].forEach((medal, rank) => {
