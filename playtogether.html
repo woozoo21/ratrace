@@ -41,6 +41,7 @@
   .hm-chip { display:flex; align-items:center; height:30px; padding:0 12px; border-radius:15px; background:rgba(10,12,16,.6); color:#cfd6d4;
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.1); font-size:14px; font-weight:600;
     letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; }
+  .hm-sep { width:1px; height:13px; margin:0 10px; background:rgba(255,255,255,.28); }
   .hm-toprun { padding-right:12px; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#aeb8b6; white-space:nowrap;
     text-shadow:0 1px 8px rgba(0,0,0,.7); animation:hmFade .5s ease-out; }
   .hm-toprun b { margin-left:6px; font-size:14px; font-weight:700; letter-spacing:1.5px; color:#fff; }
@@ -142,40 +143,62 @@
   }
 
   /* Same curve and focus ring on the other screens' buttons */
-  .mpBox button, .ghostBtn, #startGameBtn, #mpLevelSelect button, #nameModal button {
+  #nameModal button {
     transition:background .22s, border-color .22s, color .22s, transform .22s cubic-bezier(.2,.8,.2,1); }
-  .mpBox button:hover, #startGameBtn:hover, #nameModalBtn:hover { transform:translateY(-1px); }
-  .mpBox button:active, #startGameBtn:active, #nameModalBtn:active { transform:translateY(0) scale(.985); }
-  .mpBox button:focus-visible, .ghostBtn:focus-visible, #startGameBtn:focus-visible, #mpLevelSelect button:focus-visible,
+  #nameModalBtn:hover { transform:translateY(-1px); }
+  #nameModalBtn:active { transform:translateY(0) scale(.985); }
   #nameModal button:focus-visible { outline:2px solid #2de0c0; outline-offset:2px; }
 
-  #mpScreen, #lobbyScreen { gap:20px; background:radial-gradient(ellipse at center,#1a1a2a 0%,#0a0a0a 100%); overflow-y:auto; padding:16px; }
-  #mpScreen h2 { font-size:36px; color:#9fe; text-shadow:0 0 20px #9fe8; }
-  .mpRules { color:#aaa; font-size:13px; text-align:center; line-height:2; background:rgba(0,0,0,0.5); padding:12px 24px;
-    border-radius:8px; border:1px solid #333; max-width:320px; }
-  .mpBox { background:#111; border:2px solid #9fe; border-radius:12px; padding:28px 36px; display:flex; flex-direction:column;
-    gap:14px; width:min(320px,100%); align-items:center; }
-  .mpBox input { font-family:monospace; font-size:22px; padding:10px 14px; border-radius:8px; border:1px solid #555;
-    background:#0a0a0a; color:#fff; width:100%; text-align:center; text-transform:uppercase; letter-spacing:6px; }
-  .mpBox button { font-size:16px; padding:12px 24px; border-radius:8px; border:2px solid #9fe; background:#0a1a0a; color:#9fe; width:100%; transition:all 0.2s; }
-  .mpBox button:hover { background:#1a3a1a; }
-  .mpBox label { color:#aaa; font-size:13px; }
-  .mpOrDiv { color:#555; font-size:18px; }
-  #mpError { color:#f77; font-size:13px; min-height:16px; }
-  .ghostBtn { background:none; border:1px solid #555; color:#aaa; font-size:13px; padding:8px 16px; border-radius:6px; }
-  .ghostBtn:hover { color:#fff; }
-  #lobbyScreen h2 { color:#9fe; font-size:28px; }
-  #roomCodeDisplay { font-size:48px; color:#2de0c0; letter-spacing:10px; text-shadow:0 0 20px #2de0c088; -webkit-user-select:text; user-select:text; }
-  #lobbyPlayers { background:#111; border:2px solid #9fe; border-radius:12px; padding:20px 30px; min-width:300px; min-height:120px; }
-  #lobbyPlayers h3 { color:#9fe; margin-bottom:10px; }
-  #playerList { list-style:none; line-height:2; font-size:15px; }
-  #startGameBtn { font-size:18px; padding:14px 32px; border-radius:10px; border:2px solid #2de0c0; background:#0f2a26; color:#2de0c0; display:none; }
-  #startGameBtn:hover { background:#14403a; }
-  #mpLevelSelect { display:flex; gap:10px; }
-  #mpLevelSelect button { font-size:13px; padding:8px 16px; border-radius:6px; border:1px solid #555; background:#222; color:#fff; }
-  #mpLevelSelect button.active { border-color:#2de0c0; color:#2de0c0; background:#0f2a26; }
-  #mpLevelSelect button:disabled { opacity:0.6; cursor:default; }
-  #waitingMsg { color:#aaa; font-size:13px; }
+  /* ── Multiplayer + lobby: code boxes in the middle, one teal action ── */
+  .mp { gap:26px; padding:72px 20px 40px; overflow-y:auto; justify-content:center; color:#fff; background:#050708;
+    font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; --teal:#2de0c0; --line:rgba(255,255,255,.14); }
+  .mp button { font-family:inherit; }
+  .mp-back { position:absolute; top:18px; left:clamp(16px,4vw,40px); background:none; border:0; color:rgba(255,255,255,.6);
+    font-size:15px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:6px 0; }
+  .mp-back:hover { color:#fff; }
+  .mp-title { font-size:clamp(46px,8vw,76px); line-height:1; font-weight:800; font-style:italic; letter-spacing:1px; text-transform:uppercase; }
+  .mp-title em { font-style:inherit; color:var(--teal); }
+  .mp-join { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .mp-label { font-size:13px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.5); }
+  .mp-label.on { color:var(--teal); }
+  .mp-boxes { position:relative; display:flex; gap:clamp(10px,2vw,16px); }
+  .mp-box { display:flex; align-items:center; justify-content:center; width:clamp(58px,13vw,84px); height:clamp(72px,16vw,104px);
+    border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.03); font-size:clamp(38px,8vw,56px); font-weight:800;
+    transition:border-color .2s, background .2s; }
+  .mp-box.cur { border-color:rgba(255,255,255,.45); background:rgba(255,255,255,.06); }
+  .mp-box.cur::after { content:''; width:2px; height:44%; background:var(--teal); animation:mpBlink 1s steps(1) infinite; }
+  .mp-boxes.mp-lit .mp-box, .mp-boxes.full .mp-box { border-color:var(--teal); }
+  @keyframes mpBlink { 50% { opacity:0; } }
+  #roomCodeInput { position:absolute; inset:0; width:100%; opacity:0; border:0; cursor:text; font-size:16px; }
+  .mp-slot { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .mp-primary { height:52px; padding:0 40px; border:0; border-radius:8px; background:var(--teal); color:#04110e; font-size:20px; font-weight:800;
+    letter-spacing:2px; text-transform:uppercase; transition:filter .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
+  .mp-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .mp-primary:active { transform:scale(.985); }
+  .mp-primary:disabled { opacity:.55; cursor:default; transform:none; }
+  .mp-primary:focus-visible, .mp-back:focus-visible, .mp-seg button:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+  #mpError { color:#ff8a80; font-size:15px; letter-spacing:.5px; }
+  #mpError:empty { display:none; }
+  .mp-or { display:flex; align-items:center; gap:18px; width:min(420px,100%); color:rgba(255,255,255,.4); font-size:14px; letter-spacing:2px; text-transform:uppercase; }
+  .mp-or span { flex:1; height:1px; background:var(--line); }
+  .mp-rules { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:10px; color:rgba(255,255,255,.45);
+    font-size:14px; letter-spacing:1.5px; text-transform:uppercase; text-align:center; }
+  .mp-card { width:min(420px,100%); border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.03); padding:16px 20px; }
+  .mp-cardhead { display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; font-weight:700; letter-spacing:3px;
+    text-transform:uppercase; color:rgba(255,255,255,.5); }
+  #playerList { list-style:none; display:flex; flex-direction:column; gap:2px; min-height:36px; }
+  #playerList li { display:flex; align-items:center; gap:10px; height:34px; font-size:20px; font-weight:600; letter-spacing:1px; }
+  #playerList li i { width:10px; height:10px; border-radius:50%; flex:none; }
+  #playerList li small { margin-left:auto; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.45); }
+  .mp-seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .mp-seg button { background:none; border:0; color:rgba(255,255,255,.6); font-size:16px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    padding:10px 22px; transition:background .2s, color .2s; }
+  .mp-seg button + button { border-left:1px solid var(--line); }
+  .mp-seg button.active { background:rgba(45,224,192,.14); color:var(--teal); }
+  .mp-seg button:disabled { cursor:default; }
+  #startGameBtn { display:none; }
+  @media (max-width:560px) { .mp-rules { flex-direction:column; gap:6px; } .mp-rules .hm-sep { display:none; } }
+  #waitingMsg { color:rgba(255,255,255,.5); font-size:15px; letter-spacing:2px; text-transform:uppercase; }
 
   /* ── Game HUD ── */
   #gameScreen { position:absolute; inset:0; display:none; color:#fff; }
@@ -416,37 +439,43 @@
   </div>
 </div>
 
-<div id="mpScreen" class="screen">
-  <h2>Multiplayer</h2>
-  <div class="mpRules">
-    3 rounds, most points wins. Faster rats score more<br>
-    One cheese is hidden off the main route<br>
-    Grab it to slow everyone else (and bank bonus points)
+<div id="mpScreen" class="screen mp">
+  <button id="mpBack" class="mp-back">← Back</button>
+  <h2 class="mp-title">Multi<em>player</em></h2>
+
+  <div class="mp-join">
+    <label for="roomCodeInput" class="mp-label" id="mpCodeLabel">Have a code?</label>
+    <div class="mp-boxes" id="mpBoxes">
+      <span class="mp-box"></span><span class="mp-box"></span><span class="mp-box"></span><span class="mp-box"></span>
+      <input id="roomCodeInput" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+    </div>
+    <div class="mp-slot">
+      <button id="btnJoinRoom" class="mp-primary" hidden>Join</button>
+      <div id="mpError" role="alert"></div>
+    </div>
   </div>
-  <div class="mpBox">
-    <label>Create a new room</label>
-    <button id="btnCreateRoom">Create Room</button>
-    <div class="mpOrDiv">or</div>
-    <label for="roomCodeInput">Join with room code</label>
-    <input id="roomCodeInput" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
-    <button id="btnJoinRoom">Join Room</button>
-    <div id="mpError"></div>
-  </div>
-  <button id="mpBack" class="ghostBtn">← Back</button>
+
+  <div class="mp-or" aria-hidden="true"><span></span>or<span></span></div>
+  <button id="btnCreateRoom" class="mp-primary">Create a room</button>
+
+  <p class="mp-rules">3 rounds, most points wins<span class="hm-sep"></span>Grab the hidden cheese to slow everyone else</p>
 </div>
 
-<div id="lobbyScreen" class="screen">
-  <h2>Room Code</h2>
-  <div id="roomCodeDisplay">----</div>
-  <div id="lobbyPlayers"><h3>Players</h3><ul id="playerList"></ul></div>
-  <div id="mpLevelSelect">
+<div id="lobbyScreen" class="screen mp">
+  <button id="lobbyBack" class="mp-back">← Leave room</button>
+  <div class="mp-label">Room code</div>
+  <div class="mp-boxes mp-lit" id="roomCodeDisplay" aria-live="polite"></div>
+  <div class="mp-card">
+    <div class="mp-cardhead"><span>Players</span><span id="playerCount"></span></div>
+    <ul id="playerList"></ul>
+  </div>
+  <div id="mpLevelSelect" class="mp-seg">
     <button data-lvl="easy">Easy</button>
     <button data-lvl="medium">Medium</button>
     <button data-lvl="hard">Hard</button>
   </div>
-  <button id="startGameBtn">▶ Start Game</button>
-  <div id="waitingMsg">Waiting for host to start…</div>
-  <button id="lobbyBack" class="ghostBtn">← Leave Room</button>
+  <button id="startGameBtn" class="mp-primary">Start game</button>
+  <div id="waitingMsg">Waiting for the host to start…</div>
 </div>
 
 <div id="gameScreen">
@@ -671,7 +700,7 @@ const HOME_ACTIONS = {
     if (open && byKey) select(hmLevels.querySelector('.hm-item'), true);
   },
   level(b)   { playSolo(b.dataset.lvl); },
-  multi()    { closePanel(); $('mpError').textContent = ''; showScreen('mp'); },
+  multi()    { closePanel(); resetCode(); showScreen('mp'); },
   board()    { closePanel(); openBoard(); },
   how()      { openPanel('how'); },
   settings() { openPanel('settings'); },
@@ -724,7 +753,11 @@ function refreshHome() {
     $('hmTop').hidden = !top;
     if (top) $('hmTopName').textContent = top.name;
   }).catch(() => {});
-  $('hmDate').textContent = 'Daily · ' + new Date(Date.UTC(TODAY / 1e4 | 0, (TODAY / 100 | 0) % 100 - 1, TODAY % 100)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const day = new Date(Date.UTC(TODAY / 1e4 | 0, (TODAY / 100 | 0) % 100 - 1, TODAY % 100)).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const sep = document.createElement('span');
+  sep.className = 'hm-sep';
+  sep.setAttribute('aria-hidden', 'true');
+  $('hmDate').replaceChildren('Daily', sep, day);
   for (const b of hmLevels.querySelectorAll('.hm-item')) {
     let best = null;
     try { best = JSON.parse(store.get(`${GHOST_PREFIX}${TODAY}_${b.dataset.lvl}`)); } catch { /* no best yet */ }
@@ -745,22 +778,61 @@ $('menuToggle').onclick = () => document.body.classList.toggle('menu-open');
 screens.game.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'CANVAS') document.body.classList.remove('menu-open'); });
 
 // ── Multiplayer lobby ──
-async function openRoom(action) {
+const codeInput = $('roomCodeInput');
+const codeBoxes = [...$('mpBoxes').querySelectorAll('.mp-box')];
+const SHOW_CODE_MS = 700;                                  // a new room's code shows in the boxes before the lobby opens
+
+/** Paint the four boxes from the input (or a code being shown). */
+function paintCode(shown = codeInput.value, made = false) {
+  const focused = document.activeElement === codeInput && !made;
+  codeBoxes.forEach((b, i) => {
+    b.textContent = shown[i] || '';
+    b.classList.toggle('cur', focused && i === shown.length);
+  });
+  $('mpBoxes').classList.toggle('full', shown.length === 4);
+  $('mpCodeLabel').textContent = made ? 'Your code' : 'Have a code?';
+  $('mpCodeLabel').classList.toggle('on', made);
+  const join = $('btnJoinRoom');
+  join.hidden = made || shown.length !== 4;
+  join.textContent = `Join ${shown}`;
+}
+function resetCode() { codeInput.value = ''; codeInput.disabled = false; $('mpError').textContent = ''; paintCode(); }
+codeInput.addEventListener('input', () => {
+  codeInput.value = codeInput.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '').slice(0, 4);
+  $('mpError').textContent = '';
+  paintCode();
+});
+codeInput.addEventListener('focus', () => paintCode());
+codeInput.addEventListener('blur', () => paintCode());
+
+function showLobbyCode(code) {
+  const el = $('roomCodeDisplay');
+  el.replaceChildren(...[...code].map((ch) => { const b = document.createElement('span'); b.className = 'mp-box'; b.textContent = ch; return b; }));
+  el.setAttribute('aria-label', `Room code ${code.split('').join(' ')}`);
+}
+
+async function openRoom(action, created = false) {
   const err = $('mpError');
   err.textContent = '';
   try {
     const code = await action();
     if (!code) return;                                     // name prompt cancelled
-    $('roomCodeDisplay').textContent = code;
+    showLobbyCode(code);
+    if (created) {
+      codeInput.disabled = true;
+      paintCode(code, true);
+      await new Promise((r) => setTimeout(r, SHOW_CODE_MS));
+    }
     showScreen('lobby');
+    resetCode();
   } catch (e) {
     console.error(e);
     err.textContent = e.message || 'Could not reach the game server.';
   }
 }
-$('btnCreateRoom').onclick = () => openRoom(createRoom);
+$('btnCreateRoom').onclick = () => openRoom(createRoom, true);
 $('btnJoinRoom').onclick = () => {
-  const code = $('roomCodeInput').value.trim().toUpperCase();
+  const code = codeInput.value;
   if (code.length !== 4) { $('mpError').textContent = 'Enter a 4-letter room code'; return; }
   openRoom(() => joinRoom(code));
 };
@@ -776,10 +848,13 @@ setLobbyHandlers({
     ul.textContent = '';
     for (const p of list) {
       const li = document.createElement('li');
-      li.style.color = p.color || '#fff';
-      li.textContent = p.name + (p.me ? ' (you)' : '');
+      const dot = document.createElement('i');
+      dot.style.background = p.color || '#fff';
+      li.append(dot, p.name);
+      if (p.me) { const tag = document.createElement('small'); tag.textContent = 'You'; li.append(tag); }
       ul.appendChild(li);
     }
+    $('playerCount').textContent = `${list.length} / 10`;
     $('startGameBtn').style.display = isHost ? 'block' : 'none';
     $('waitingMsg').style.display = isHost ? 'none' : 'block';
     levelButtons.forEach((b) => { b.disabled = !isHost; });
