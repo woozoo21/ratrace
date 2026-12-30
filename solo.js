@@ -8,7 +8,7 @@ import {
   scene, player, settings,
 } from './engine.js';
 import {
-  dateSeed, levelSeed, GHOST_PREFIX, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName,
+  dateSeed, levelSeed, GHOST_PREFIX, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName, store,
 } from './core.js';
 import { planBotRun } from './bot.js';
 import {
@@ -62,13 +62,12 @@ const ghostKey = (lvl) => `${GHOST_PREFIX}${TODAY}_${lvl}`;
 
 function loadBest(lvl) {
   try {
-    const data = JSON.parse(localStorage.getItem(ghostKey(lvl)));
+    const data = JSON.parse(store.get(ghostKey(lvl)));
     return data && data.frames ? { time: data.time, frames: data.frames, splits: data.splits || [] } : null;
   } catch { return null; }
 }
 function saveBest(lvl, run) {
-  try { localStorage.setItem(ghostKey(lvl), JSON.stringify(run)); }
-  catch (e) { console.warn('Could not save ghost', e); }
+  if (!store.set(ghostKey(lvl), JSON.stringify(run))) console.warn('Could not save ghost to storage; it lasts until reload');
 }
 
 // ── HUD ──────────────────────────────────────────────────────
@@ -204,7 +203,7 @@ function finish() {
   if (newBest) rows += '<div class="cmp note">New best time. Ghost updated</div>';
   $('winTime').textContent = raceTime.toFixed(2);
   $('winRows').innerHTML = rows;
-  $('nameInput').value = localStorage.getItem(NAME_KEY) || '';
+  $('nameInput').value = store.get(NAME_KEY) || '';
   $('saveBtn').disabled = false;
   $('saveMsg').textContent = '';
   show('win', true, 'flex');
@@ -254,7 +253,7 @@ async function saveScore() {
   const say = (msg) => { $('saveMsg').textContent = msg; };
   $('saveBtn').disabled = true;
   try {
-    if (name !== localStorage.getItem(NAME_KEY)) {
+    if (name !== store.get(NAME_KEY)) {
       say('Checking name…');
       if ((await getDoc(doc(db, 'scores', scoreId(lvl, name)))).exists()) {
         say('❌ Name already taken today. Choose another.');
@@ -262,7 +261,7 @@ async function saveScore() {
         return;
       }
     }
-    localStorage.setItem(NAME_KEY, name);
+    store.set(NAME_KEY, name);
     $('nameInput').value = name;
     say('Saving…');
     const result = await submitScore(name, run, lvl);

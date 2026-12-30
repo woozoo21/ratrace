@@ -35,6 +35,19 @@ export function levelSeed(ymd, lvl) {
   return Math.floor(makeRNG(h)() * 4294967296) >>> 0;
 }
 
+/** localStorage that never throws. Inside an iframe (itch.io) or a locked-down
+ *  browser storage can be blocked; values then last only for this page load. */
+const memoryStore = new Map();
+export const store = {
+  get(k) {
+    try { return globalThis.localStorage.getItem(k); } catch { return memoryStore.has(k) ? memoryStore.get(k) : null; }
+  },
+  set(k, v) {
+    memoryStore.set(k, String(v));
+    try { globalThis.localStorage.setItem(k, String(v)); return true; } catch { return false; }
+  },
+};
+
 /** localStorage prefix for saved ghosts; bump when daily mazes change. */
 export const GHOST_PREFIX = 'ratrace_ghost_v3_';
 

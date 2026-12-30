@@ -16,7 +16,7 @@ import {
   initEngine, startLoop, stopLoop, setMaze, setCheeses, removeCheese, cheeses, touchedCheese, atGate,
   setGateOpen, stepPlayer, makeRat, disposeRat, player, scene, minimapDots,
 } from './engine.js';
-import { generateMaze, braidMaze, multiCheeseCell, bfs, rowOf, colOf, wrapAngle, escapeHtml, cleanName } from './core.js';
+import { generateMaze, braidMaze, multiCheeseCell, bfs, rowOf, colOf, wrapAngle, escapeHtml, cleanName, store } from './core.js';
 import {
   getDatabase, ref, get, set, update, remove, onValue, onDisconnect, runTransaction, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
@@ -123,13 +123,13 @@ const amHost = () => effectiveHost() === me.id;
 function askName() {
   return new Promise((resolve) => {
     const input = $('nameModalInput');
-    input.value = localStorage.getItem(NAME_KEY) || '';
+    input.value = store.get(NAME_KEY) || '';
     show('nameModal', true, 'flex');
     input.focus();
     const close = (name) => { show('nameModal', false); resolve(name); };
     const ok = () => {
       const name = cleanName(input.value);
-      localStorage.setItem(NAME_KEY, name);
+      store.set(NAME_KEY, name);
       close(name);
     };
     $('nameModalBtn').onclick = ok;

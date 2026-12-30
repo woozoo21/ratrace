@@ -27,6 +27,13 @@ window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => { keys.clear(); releaseJoy(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); releaseJoy(); } });
 
+// Inside an iframe (itch.io) keys go to the host page until the game has focus:
+// take it on load and on every tap or click.
+if (window.self !== window.top) {
+  window.addEventListener('load', () => window.focus());
+  window.addEventListener('pointerdown', () => window.focus(), true);
+}
+
 // ── Joystick ─────────────────────────────────────────────────
 function buildJoystick() {
   base = document.createElement('div');
