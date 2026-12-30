@@ -294,28 +294,31 @@
     border-radius:8px; z-index:10; }
 
   /* Bottom bar: the buttons you use most; everything else behind "More" */
-  #bottomBar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:none; align-items:center; gap:4px; padding:5px;
-    background:rgba(8,10,12,.84); border:1px solid rgba(255,255,255,.14); border-radius:12px; z-index:40;
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
+  /* Dock, LeetBattle style: Onest labels, JetBrains Mono key caps, one highlight that glides to the selected level */
+  #bottomBar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:none; align-items:center; gap:2px; padding:5px;
+    background:rgba(17,26,23,.92); border:1px solid #24312c; border-radius:12px; z-index:40;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); font-family:Onest,system-ui,sans-serif; }
   body.solo #bottomBar { display:flex; }
   #barPanel { display:contents; }
-  #barMain { display:flex; gap:4px; }
-  #bottomBar button { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:0; border-radius:8px; background:none;
-    color:rgba(255,255,255,.8); font-family:inherit; font-size:17px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap;
-    transition:background .2s, color .2s; }
-  #bottomBar button:hover { background:rgba(255,255,255,.08); color:#fff; }
-  #bottomBar kbd { display:inline-block; margin-left:8px; min-width:20px; padding:1px 5px; font-family:inherit; font-size:13px; font-weight:600;
-    letter-spacing:.5px; line-height:16px; text-align:center; color:rgba(255,255,255,.72); background:rgba(255,255,255,.1); border-radius:4px; }
+  #barMain { position:relative; display:flex; gap:2px; }
+  #dockGlide { position:absolute; left:0; top:0; width:0; height:0; border-radius:8px; background:#18231f; box-shadow:inset 0 -2px 0 #2de0c0;
+    opacity:0; pointer-events:none; transition:transform .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+  #dockGlide.on { opacity:1; }
+  #bottomBar button { position:relative; z-index:1; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:0; border-radius:8px;
+    background:none; color:#94a69e; font-family:inherit; font-size:15px; font-weight:700; white-space:nowrap; transition:color .25s, background .2s; }
+  #bottomBar button:hover { color:#e6eeea; }
+  #bottomBar kbd { display:inline-block; margin-left:8px; min-width:18px; padding:2px 5px; font-family:'JetBrains Mono',ui-monospace,monospace;
+    font-size:11px; font-weight:700; line-height:14px; text-align:center; color:#94a69e; background:#18231f; border-radius:4px; }
   #controls button { justify-content:space-between; }
   /* Touch screens have no keys: hide the key caps on buttons. */
   @media (hover:none) and (pointer:coarse) { #bottomBar kbd { display:none; } }
-  #bottomBar button.active { background:rgba(45,224,192,.16); color:#2de0c0; }
-  #btn-hard, #btn-menu { margin-right:9px; position:relative; }
-  #btn-hard::after, #btn-menu::after { content:''; position:absolute; right:-7px; top:10px; bottom:10px; width:1px; background:rgba(255,255,255,.14); }
+  #bottomBar button.active { color:#e6eeea; }
+  #bottomBar #btn-ghost.active, #bottomBar #btn-bot.active { color:#2de0c0; }
+  #btn-hard, #btn-menu { margin-right:9px; }
+  #btn-hard::after, #btn-menu::after { content:''; position:absolute; right:-6px; top:12px; bottom:12px; width:1px; background:#24312c; }
   #btn-menu::before { content:'←'; margin-right:6px; opacity:.7; }
   #controls { position:absolute; right:0; bottom:calc(100% + 8px); width:250px; display:none; flex-direction:column; gap:2px; padding:5px;
-    background:rgba(8,10,12,.94); border:1px solid rgba(255,255,255,.14); border-radius:12px; }
+    background:rgba(17,26,23,.96); border:1px solid #24312c; border-radius:12px; }
   body.menu-open #controls { display:flex; }
   #controls button { text-align:left; }
 
@@ -363,15 +366,25 @@
   #boardList.step-back { animation:bdStepBack .32s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes bdStepFwd { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:none; } }
   @keyframes bdStepBack { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:none; } }
-  @media (prefers-reduced-motion:reduce) { #boardList.step-fwd, #boardList.step-back { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { #boardList.step-fwd, #boardList.step-back { animation:none; } #boardPill, #dockGlide { transition:none; } }
   #board ol { padding-left:24px; line-height:1.9; margin:6px 0; }
-  #board .lvlbtns { margin-bottom:10px; }
-  #board .lvlbtns button { font-size:14px; padding:7px 11px; margin-right:5px; background:#222; color:#fff; border:1px solid #555; border-radius:5px; }
-  #board .lvlbtns button { transition:background .2s, color .2s, border-color .2s; }
-  #board .lvlbtns button:hover { background:#333; }
-  #board .lvlbtns button.active { background:rgba(45,224,192,.16); border-color:transparent; color:#2de0c0; }
+  /* Tabs: one segmented control; a teal pill glides to the selected tab */
+  #board .lvlbtns { position:relative; display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:10px; padding:3px;
+    border:1px solid #444; border-radius:7px; background:#111; }
+  #boardPill { position:absolute; top:3px; bottom:3px; left:3px; width:calc((100% - 6px) / 4); border-radius:5px; background:#2de0c0;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+  #board .lvlbtns button { position:relative; z-index:1; font-size:14px; padding:7px 10px; border:0; background:none; color:#ccc; transition:color .25s; }
+  #board .lvlbtns button:hover { color:#fff; }
+  #board .lvlbtns button.active { color:#04110e; font-weight:bold; }
+  #board .lvlbtns button:focus-visible { outline-offset:-3px; }
+  /* Rows: rank, name, time and button each in their own column */
+  #board ol.bd-rows { list-style:none; padding:0; }
+  .bd-rows li { display:grid; grid-template-columns:2.2em minmax(0,1fr) auto auto; align-items:center; gap:10px; }
+  .bd-pos { color:#888; text-align:right; }
+  .bd-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bd-time { color:#2de0c0; text-align:right; font-variant-numeric:tabular-nums; }
   #board .close { margin-top:8px; background:#0f2a26; color:#2de0c0; border:1px solid #2de0c0; border-radius:6px; padding:7px 14px; }
-  .racebtn { font-size:13px; padding:3px 8px; margin-left:6px; background:#222; color:#9fe; border:1px solid #9fe; border-radius:4px; }
+  .racebtn { font-size:13px; padding:3px 8px; background:#222; color:#9fe; border:1px solid #9fe; border-radius:4px; }
   .weekTable { width:100%; border-collapse:collapse; font-size:14px; }
   .weekTable td, .weekTable th { padding:4px 6px; text-align:center; }
   #mpResultsModal { padding:28px 36px; border:2px solid #2de0c0; min-width:min(360px,calc(100vw - 20px)); text-align:center; }
@@ -606,6 +619,7 @@
   <div id="board" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
     <div class="boardHead"><h3 id="boardTitle">🏆 Leaderboard</h3><span id="boardSub"></span></div>
     <div class="lvlbtns">
+      <span id="boardPill" aria-hidden="true"></span>
       <button data-lvl="easy">Easy</button>
       <button data-lvl="medium">Medium</button>
       <button data-lvl="hard">Hard</button>
@@ -629,7 +643,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Onest:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap">
 
 <script>
 // Runs before any module: if WebGL or a CDN script is missing, say so on the cover instead of loading forever.

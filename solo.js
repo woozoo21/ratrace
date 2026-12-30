@@ -300,6 +300,7 @@ async function renderBoard(view) {
     b.classList.toggle('active', b.dataset.lvl === view);
     b.setAttribute('aria-pressed', b.dataset.lvl === view);
   });
+  $('boardPill').style.transform = `translateX(${BOARD_TABS.indexOf(view) * 100}%)`;
   $('boardSub').textContent = view === 'weekly' ? `Top 3 each day on ${LEVELS[boardLevel].label}` : "Today's top 10";
   if (!list.children.length) list.innerHTML = '<p style="color:#aaa">Loading…</p>';
   list.classList.add('loading');
@@ -319,8 +320,9 @@ async function renderBoard(view) {
 
 function renderDaily(list, lvl, rows) {
   if (!rows.length) { list.innerHTML = '<p>No times yet today. Be the first!</p>'; return; }
-  list.innerHTML = '<ol>' + rows.map((s, i) =>
-    `<li>${escapeHtml(s.name)} <span style="color:#2de0c0">${s.time.toFixed(2)}s</span> <button class="racebtn" data-i="${i}">Ghost Race</button></li>`
+  list.innerHTML = '<ol class="bd-rows">' + rows.map((s, i) =>
+    `<li><span class="bd-pos">${i + 1}.</span><span class="bd-name">${escapeHtml(s.name)}</span>` +
+    `<span class="bd-time">${s.time.toFixed(2)}s</span><button class="racebtn" data-i="${i}">Ghost Race</button></li>`
   ).join('') + '</ol>';
   list.querySelectorAll('.racebtn').forEach((btn) => {
     btn.onclick = () => {
@@ -433,10 +435,28 @@ function syncButtons() {
     }
     b.classList.toggle('active', id === levelKey || (id === 'ghost' && ghostOn) || (id === 'bot' && botOn));
   }
+  moveGlide();
+  requestAnimationFrame(moveGlide);                        // the dock may only just have become visible
 }
+
+/** Slide the dock's highlight under the selected level button. */
+function moveGlide() {
+  const g = $('dockGlide'), b = $(`btn-${levelKey}`);
+  if (!g || !b || !b.offsetWidth) return;
+  g.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+  g.style.width = `${b.offsetWidth}px`;
+  g.style.height = `${b.offsetHeight}px`;
+  g.classList.add('on');
+}
+window.addEventListener('resize', () => moveGlide());
+document.fonts?.ready.then(() => moveGlide());             // button widths change once the font arrives
 
 function buildControls() {
   $('barMain').innerHTML = $('controls').innerHTML = '';
+  const glide = document.createElement('span');
+  glide.id = 'dockGlide';
+  glide.setAttribute('aria-hidden', 'true');
+  $('barMain').appendChild(glide);
   for (const [id, , , action, main] of BUTTONS) {
     const b = document.createElement('button');
     b.id = `btn-${id}`;
