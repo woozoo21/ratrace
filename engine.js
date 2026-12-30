@@ -404,33 +404,9 @@ function drawMinimap() {
 
   mctx.translate(mx(view.x), my(view.z));
   mctx.rotate(Math.PI - rat.rotation.y);
-  drawRatMarker(mctx, s * 0.85);
-}
-
-/** The player on the minimap: a little white rat seen from above, nose first (same drawing as favicon.svg). */
-function drawRatMarker(c, s) {
-  const OUT = '#1b1f22', PINK = '#ff8fb1';
-  c.lineCap = 'round'; c.lineJoin = 'round';
-  const tail = () => { c.beginPath(); c.moveTo(0, s * 0.7); c.bezierCurveTo(-s * 0.35, s * 0.95, s * 0.4, s * 1.1, s * 0.08, s * 1.4); };
-  c.strokeStyle = OUT; c.lineWidth = Math.max(2, s * 0.2); tail(); c.stroke();
-  c.strokeStyle = '#f4a6b8'; c.lineWidth = Math.max(1, s * 0.09); tail(); c.stroke();
-  c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(0.7, s * 0.04);
-  for (const x of [-1, 1]) for (const k of [-1, 0, 1]) {
-    c.beginPath(); c.moveTo(x * s * 0.12, -s * 1.02); c.lineTo(x * s * 0.6, -s * 1.08 + k * s * 0.13); c.stroke();
-  }
-  c.beginPath(); c.moveTo(0, -s * 1.25);
-  c.bezierCurveTo(s * 0.22, -s * 1.05, s * 0.42, -s * 0.75, s * 0.48, -s * 0.4);
-  c.bezierCurveTo(s * 0.68, s * 0.05, s * 0.6, s * 0.75, 0, s * 0.8);
-  c.bezierCurveTo(-s * 0.6, s * 0.75, -s * 0.68, s * 0.05, -s * 0.48, -s * 0.4);
-  c.bezierCurveTo(-s * 0.42, -s * 0.75, -s * 0.22, -s * 1.05, 0, -s * 1.25);
-  c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = Math.max(1.2, s * 0.12); c.stroke();
-  for (const x of [-1, 1]) {
-    c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x * s * 0.42, -s * 0.55, s * 0.19, s * 0.16, x * 0.5, 0, 7); c.fill();
-    c.lineWidth = Math.max(1, s * 0.08); c.stroke();
-    c.fillStyle = PINK; c.beginPath(); c.ellipse(x * s * 0.42, -s * 0.55, s * 0.09, s * 0.075, x * 0.5, 0, 7); c.fill();
-  }
-  c.fillStyle = PINK; c.beginPath(); c.arc(0, -s * 1.2, s * 0.1, 0, 7); c.fill();
-  c.fillStyle = OUT; c.beginPath(); c.arc(-s * 0.17, -s * 0.78, s * 0.055, 0, 7); c.arc(s * 0.17, -s * 0.78, s * 0.055, 0, 7); c.fill();
+  mctx.fillStyle = '#ffffff';
+  mctx.beginPath(); mctx.moveTo(0, -s); mctx.lineTo(-s * 0.6, s * 0.7); mctx.lineTo(s * 0.6, s * 0.7);
+  mctx.closePath(); mctx.fill();
 }
 
 export function setMinimap(on) {

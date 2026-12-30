@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- R1 rat: the same drawing as the minimap marker, tilted so it fills the square. -->
-  <style>.b { fill:#fff; stroke:#1b1f22; } .w { stroke:#fff; }
-    @media (prefers-color-scheme: light) { .w { stroke:#1b1f22; } }</style>
-  <g transform="translate(35 31) rotate(35) scale(1.18)" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M0 14.00 C-7.00 19.00 8.00 22.00 1.60 28.00" stroke="#1b1f22" stroke-width="4.40"/>
-    <path d="M0 14.00 C-7.00 19.00 8.00 22.00 1.60 28.00" stroke="#f4a6b8" stroke-width="2.20"/>
-    <path d="M-2.40 -20.40 L-12.00 -24.20 M-2.40 -20.40 L-12.00 -21.60 M-2.40 -20.40 L-12.00 -19.00 M2.40 -20.40 L12.00 -24.20 M2.40 -20.40 L12.00 -21.60 M2.40 -20.40 L12.00 -19.00" class="w" stroke-width="1.00"/>
-    <path d="M0 -25.00 C4.40 -21.00 8.40 -15.00 9.60 -8.00 C13.60 1.00 12.00 15.00 0 16.00 C-12.00 15.00 -13.60 1.00 -9.60 -8.00 C-8.40 -15.00 -4.40 -21.00 0 -25.00Z" class="b" stroke-width="2.60"/>
-    <ellipse cx="-8.40" cy="-11.00" rx="3.80" ry="3.20" transform="rotate(-28.6 -8.40 -11.00)" class="b" stroke-width="1.60"/><ellipse cx="-8.40" cy="-11.00" rx="1.80" ry="1.50" transform="rotate(-28.6 -8.40 -11.00)" fill="#ff8fb1"/><ellipse cx="8.40" cy="-11.00" rx="3.80" ry="3.20" transform="rotate(28.6 8.40 -11.00)" class="b" stroke-width="1.60"/><ellipse cx="8.40" cy="-11.00" rx="1.80" ry="1.50" transform="rotate(28.6 8.40 -11.00)" fill="#ff8fb1"/>
-    <circle cy="-24.00" r="2.20" fill="#ff8fb1"/>
-    <circle cx="-3.40" cy="-15.60" r="1.30" fill="#1b1f22"/><circle cx="3.40" cy="-15.60" r="1.30" fill="#1b1f22"/>
+  <style>
+    .f { fill:#fff; } .e { fill:#07090b; }
+    @media (prefers-color-scheme: light) { .f { fill:#07090b; } .e { fill:#fff; } }
+  </style>
+  <g transform="translate(1 0) scale(2.2)">
+    <circle class="f" cx="5" cy="6" r="5"/><circle class="f" cx="23" cy="6" r="5"/>
+    <path class="f" d="M5.5 11.5Q14 6.5 22.5 11.5L15.3 27.5Q14 29.2 12.7 27.5Z"/>
+    <circle class="e" cx="10.4" cy="15.2" r="1.5"/><circle class="e" cx="17.6" cy="15.2" r="1.5"/>
+    <circle cx="14" cy="26.2" r="2.1" fill="#2de0c0"/>
   </g>
 </svg>
