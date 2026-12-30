@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Publish in the Firebase console: Firestore Database → Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ymd(t) { return t.year() * 10000 + t.month() * 100 + t.day(); }   // UTC
+    function floorFor(lvl) { return lvl == 'easy' ? 6 : (lvl == 'medium' ? 8 : 10); }
+    function splitCount(lvl) { return lvl == 'easy' ? 8 : 15; }
+
+    function validScore(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'time', 'lvl', 'date', 'frames', 'splits', 'uid'])
+        && d.keys().hasAll(['name', 'time', 'lvl', 'date', 'frames', 'splits', 'uid'])
+        && d.uid == request.auth.uid
+        && d.lvl in ['easy', 'medium', 'hard']
+        && d.name is string && d.name.matches('^[A-Za-z0-9 _-]{1,14}$')
+        && d.date is int
+        && (d.date == ymd(request.time) || d.date == ymd(request.time - duration.value(1, 'd')))
+        && id == string(d.date) + '_' + d.lvl + '_' + d.name
+        && d.time is number && d.time >= floorFor(d.lvl) && d.time < 3600
+        && d.splits is list && d.splits.size() == splitCount(d.lvl)
+        && d.frames is list && d.frames.size() <= 4000;
+    }
+
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && validScore(id);
+      allow update: if request.auth != null && validScore(id)
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.time < resource.data.time;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

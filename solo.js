@@ -17,6 +17,7 @@ import {
 import {
   getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, orderBy, limit,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import { getUid } from './auth.js';
 
 let db;
 export function initSoloFirebase(fbApp) { db = getFirestore(fbApp); }
@@ -233,13 +234,15 @@ function bestSectors(rows) {
   return out;
 }
 
-/** @returns 'saved' | 'kept' (an equal or better time was already on the board) */
+/** @returns 'saved' | 'kept' (an equal or better time was already on the board) | 'taken' (someone else's name) */
 async function submitScore(name, run, lvl) {
+  const uid = await getUid();
   const ref = doc(db, 'scores', scoreId(lvl, name));
   const existing = await getDoc(ref);
+  if (existing.exists() && existing.data().uid !== uid) return 'taken';
   if (existing.exists() && existing.data().time <= run.time) return 'kept';
   const frames = run.frames.filter((_, i) => i % 2 === 0 || i === run.frames.length - 1);
-  await setDoc(ref, { name, time: run.time, lvl, date: TODAY, frames, splits: run.splits });
+  await setDoc(ref, { name, time: run.time, lvl, date: TODAY, frames, splits: run.splits, uid });
   delete boards[lvl];
   return 'saved';
 }
@@ -263,6 +266,11 @@ async function saveScore() {
     $('nameInput').value = name;
     say('Saving…');
     const result = await submitScore(name, run, lvl);
+    if (result === 'taken') {
+      say('❌ Name already taken today. Choose another.');
+      $('saveBtn').disabled = false;
+      return;
+    }
     say(result === 'saved' ? 'Saved. Open the leaderboard to see standings.'
                            : 'Your earlier time today is still your best.');
   } catch (e) {

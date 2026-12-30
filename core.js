@@ -261,4 +261,5 @@ const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'
 /** Player names come from other people — never put them in innerHTML unescaped. */
 export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
 /** Trimmed display name that is also safe as a database key. */
-export const cleanName = (s) => String(s || '').replace(/[\/\\.#$\[\]\x00-\x1f]/g, '').trim().slice(0, 14) || 'Anon';
+/** Letters, digits, space, _ and - only (the database rules allow nothing else). */
+export const cleanName = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Anon';
