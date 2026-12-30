@@ -120,7 +120,7 @@
   .hm-cover.done { opacity:0; visibility:hidden; }
   .hm-cover-brand { display:flex; align-items:center; gap:18px; font-size:64px; line-height:1; font-weight:800; font-style:italic; letter-spacing:4px; }
   .hm-cover .hm-logo { width:66px; }
-  .savePrivacy { margin-top:6px; font-size:13px; color:rgba(255,255,255,.62); }
+  .savePrivacy { font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:13px; line-height:1.45; color:rgba(255,255,255,.6); }
   .hm-fail { max-width:320px; margin:0 24px; text-align:center; font-size:16px; line-height:1.4; color:#ffd35a; }
   .hm-load { width:180px; height:2px; background:rgba(255,255,255,.12); }
   .hm-load b { display:block; width:0; height:100%; background:var(--teal); transition:width .3s ease-out; }
@@ -325,22 +325,22 @@
     border-radius:12px; z-index:20; color:#fff; font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;
     animation:mpPop .42s cubic-bezier(.2,.8,.2,1) both; }
   #winHead { display:flex; justify-content:space-between; align-items:baseline; }
-  #winHead span:first-child { font-size:14px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  #winHead span:first-child { font-size:14px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
   #winTime { font-size:44px; line-height:1; font-weight:800; font-style:italic; color:#2de0c0; }
   #winRows { display:flex; flex-direction:column; gap:4px; }
-  #win .cmp { font-size:17px; letter-spacing:.5px; color:rgba(255,255,255,.75); }
-  #win .cmp b { font-weight:700; }
+  #win .cmp { font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; line-height:1.5; color:rgba(255,255,255,.72); font-variant-numeric:tabular-nums; }
+  #win .cmp b { font-weight:600; }
   #winForm { display:flex; gap:8px; }
   #win input { flex:1; min-width:0; height:46px; padding:0 14px; border-radius:8px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03);
-    color:#fff; font-family:inherit; font-size:20px; font-weight:600; outline:none; transition:border-color .2s, background .2s; }
+    color:#fff; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:16px; font-weight:500; outline:none; transition:border-color .2s, background .2s; }
   #win input:focus { border-color:#2de0c0; background:rgba(45,224,192,.05); }
-  #win button { height:46px; padding:0 18px; border-radius:8px; font-family:inherit; font-size:17px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+  #win button { height:46px; padding:0 18px; border-radius:8px; font-family:inherit; font-size:17px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
     border:0; background:#2de0c0; color:#04110e; transition:filter .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
   #win button:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
   #win button:disabled { opacity:.55; cursor:default; }
   #win #againBtn { border:1px solid rgba(255,255,255,.14); background:none; color:#fff; font-weight:700; }
   #win #againBtn:hover { background:rgba(255,255,255,.08); }
-  #saveMsg { min-height:18px; font-size:16px; letter-spacing:.5px; color:#9fe; }
+  #saveMsg { min-height:18px; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; color:#9fe; }
   #saveMsg:empty { display:none; }
 
   #gatehint { position:absolute; bottom:74px; left:50%; transform:translateX(-50%); display:none; color:#2de0c0; font-size:15px;
