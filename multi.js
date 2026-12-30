@@ -16,7 +16,7 @@ import {
   initEngine, startLoop, stopLoop, setMaze, setCheeses, removeCheese, cheeses, touchedCheese, atGate,
   setGateOpen, stepPlayer, makeRat, disposeRat, player, scene, minimapDots,
 } from './engine.js';
-import { generateMaze, braidMaze, multiCheeseCell, bfs, rowOf, colOf, wrapAngle, escapeHtml, cleanName, store } from './core.js';
+import { generateMaze, braidMaze, multiCheeseCell, bfs, rowOf, colOf, wrapAngle, escapeHtml, cleanName, isRudeName, store } from './core.js';
 import {
   getDatabase, ref, get, set, update, remove, onValue, onDisconnect, runTransaction, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
@@ -129,6 +129,7 @@ function askName() {
     const close = (name) => { show('nameModal', false); resolve(name); };
     const ok = () => {
       const name = cleanName(input.value);
+      if (isRudeName(name)) { input.value = ''; input.placeholder = 'Please pick a different name'; return; }
       store.set(NAME_KEY, name);
       close(name);
     };

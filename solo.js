@@ -8,7 +8,7 @@ import {
   scene, player, settings,
 } from './engine.js';
 import {
-  dateSeed, levelSeed, GHOST_PREFIX, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName, store,
+  dateSeed, levelSeed, GHOST_PREFIX, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName, isRudeName, store,
 } from './core.js';
 import { planBotRun } from './bot.js';
 import {
@@ -251,6 +251,7 @@ async function saveScore() {
   if (!run) return;
   const name = cleanName($('nameInput').value);
   const say = (msg) => { $('saveMsg').textContent = msg; };
+  if (isRudeName(name)) { say('❌ Please pick a different name.'); return; }
   $('saveBtn').disabled = true;
   try {
     if (name !== store.get(NAME_KEY)) {

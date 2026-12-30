@@ -274,5 +274,19 @@ const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'
 /** Player names come from other people — never put them in innerHTML unescaped. */
 export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
 /** Trimmed display name that is also safe as a database key. */
+// Names show on the public board and to other players. This only stops the obvious.
+// INSIDE words are blocked anywhere in the name; WORDS only as a whole word
+// (so Dickens, Hancock and Scunthorpe still get through).
+const INSIDE = ['fuck', 'shit', 'nigg', 'fagg', 'faggot', 'retard', 'whore', 'hitler', 'tranny', 'pussy', 'bitch'];
+const WORDS = ['cunt', 'dick', 'cock', 'slut', 'rape', 'nazi', 'kike', 'chink', 'spic', 'penis', 'vagina', 'porn', 'twat', 'wank', 'fag'];
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g' };
+const squash = (t) => t.replace(/(.)\1+/g, '$1');                           // fuuuck → fuck
+export function isRudeName(name) {
+  const words = String(name).toLowerCase().replace(/[0-9]/g, (d) => LEET[d] || '').split(/[^a-z]+/).filter(Boolean);
+  const flat = words.join('');
+  if (INSIDE.some((w) => flat.includes(w) || squash(flat).includes(squash(w)))) return true;
+  return words.some((t) => WORDS.some((w) => t === w || t === w + 's' || squash(t) === squash(w)));
+}
+
 /** Letters, digits, space, _ and - only (the database rules allow nothing else). */
 export const cleanName = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Anon';
