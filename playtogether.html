@@ -102,6 +102,7 @@
   .hm-cover.done { opacity:0; visibility:hidden; }
   .hm-cover-brand { display:flex; align-items:center; gap:18px; font-size:64px; line-height:1; font-weight:800; font-style:italic; letter-spacing:4px; }
   .hm-cover .hm-logo { width:66px; }
+  .hm-fail { max-width:320px; margin:0 24px; text-align:center; font-size:16px; line-height:1.4; color:#ffd35a; }
   .hm-load { width:180px; height:2px; background:rgba(255,255,255,.12); }
   .hm-load b { display:block; width:0; height:100%; background:var(--teal); transition:width .3s ease-out; }
 
@@ -509,6 +510,35 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap">
 
+<script>
+// Runs before any module: if WebGL or a CDN script is missing, say so on the cover instead of loading forever.
+(function () {
+  var WEBGL = 'Rat Race needs WebGL. Turn on hardware acceleration or try another browser.';
+  var NET = 'Could not load the game. Check your connection (or ad blocker) and reload.';
+  function fail(msg) {
+    var c = document.getElementById('hmCover');
+    if (!c || c.classList.contains('done') || c.dataset.failed) return;
+    c.dataset.failed = '1';
+    var p = document.createElement('p');
+    p.className = 'hm-fail';
+    p.textContent = msg;
+    var bar = c.querySelector('.hm-load');
+    if (bar) bar.replaceWith(p); else c.appendChild(p);
+  }
+  window.rrFail = fail;
+  window.rrWebGLMsg = WEBGL;
+  var gl = null;
+  try { var cv = document.createElement('canvas'); gl = cv.getContext('webgl2') || cv.getContext('webgl'); } catch (e) { /* no WebGL */ }
+  window.rrNoGL = !gl;
+  if (!gl) fail(WEBGL);
+  addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'modulepreload'))) fail(NET);
+  }, true);
+  setTimeout(function () { if (!window.rrBooted) fail(NET); }, 20000);
+})();
+</script>
+
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
@@ -521,6 +551,8 @@ import { settings, setNight, setMinimap } from './engine.js';
 import { GHOST_PREFIX } from './core.js';
 import { initAuth } from './auth.js';
 import { createRoom, joinRoom, leaveRoom, setLobbyHandlers, setRoomLevel, startMatch, initMultiFirebase } from './multi.js';
+
+window.rrBooted = true;
 
 const fbApp = initializeApp({
   apiKey: 'AIzaSyBA5B58lasyj0jsmvjEjrnuVRspt3OFpio',
@@ -546,7 +578,15 @@ function showScreen(name) {
   }
   document.body.classList.remove('menu-open');
   document.body.classList.toggle('home', home);
-  if (home) { stopSolo(); startHome(screens.game, reelHooks); refreshHome(); }
+  if (home) {
+    stopSolo();
+    if (window.rrNoGL) window.rrFail(window.rrWebGLMsg);
+    else {
+      try { startHome(screens.game, reelHooks); }
+      catch (e) { console.error(e); window.rrFail(window.rrWebGLMsg); }
+    }
+    refreshHome();
+  }
   else stopHome();
 }
 window.showScreen = showScreen;

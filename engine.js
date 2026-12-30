@@ -48,9 +48,8 @@ let acc = 0, ready = false;
 // ── Init ─────────────────────────────────────────────────────
 export function initEngine(container) {
   if (ready) return;
+  renderer = new THREE.WebGLRenderer({ antialias: true });   // throws without WebGL; the page shows a message
   ready = true;
-
-  renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
