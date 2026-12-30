@@ -223,7 +223,7 @@
     66% { transform:translateX(6px); } 83% { transform:translateX(-3px); } }
   @media (prefers-reduced-motion:reduce) {
     .mp.entering > *, .mp.leaving > *, .mp.entering .mp-boxes .mp-box, .mp-ch, .mp-boxes.glow .mp-box, .mp-go, #playerList li.new,
-    #mpError:not(:empty), .mp-boxes.shake, #nameModal, .nm-card, #nameModal.closing, #nameModal.closing .nm-card, #win, #board, .bd-list li { animation:none; }
+    #mpError:not(:empty), .mp-boxes.shake, #nameModal, .nm-card, #nameModal.closing, #nameModal.closing .nm-card, #win { animation:none; }
   }
   @media (max-width:560px) { .mp-rules { flex-direction:column; gap:6px; } .mp-rules .hm-sep { display:none; } }
   #waitingMsg { color:rgba(255,255,255,.6); font-size:15px; letter-spacing:2px; text-transform:uppercase; }
@@ -354,43 +354,15 @@
   /* ── Modals ── */
   .modal { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:none; color:#fff; font-size:14px;
     background:rgba(20,20,20,0.95); border-radius:14px; z-index:45; max-height:86vh; max-width:calc(100vw - 20px); overflow-y:auto; }
-  /* Leaderboard: same card as the result card */
-  #board { width:min(460px,calc(100vw - 24px)); padding:22px 24px; border:1px solid rgba(255,255,255,.14); border-radius:12px;
-    background:rgba(8,10,12,.92); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-    font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; animation:mpFade .25s ease-out both; }
-  #board button { font-family:inherit; }
-  #board h3 { margin-bottom:14px; font-size:30px; line-height:1; font-weight:800; font-style:italic; letter-spacing:1px; text-transform:uppercase; color:#fff; }
-  #board .lvlbtns { display:flex; margin-bottom:14px; border:1px solid rgba(255,255,255,.14); border-radius:8px; overflow:hidden; }
-  #board .lvlbtns button { flex:1; min-height:40px; padding:0 10px; border:0; background:none; color:rgba(255,255,255,.65);
-    font-size:16px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; transition:background .2s, color .2s; }
-  #board .lvlbtns button + button { border-left:1px solid rgba(255,255,255,.14); }
-  #board .lvlbtns button:hover { color:#fff; }
-  #board .lvlbtns button:focus-visible { outline-offset:-3px; }
-  .weekTable tr:first-child td { border-top:0; }
-  #board .lvlbtns button.active { background:rgba(45,224,192,.16); color:#2de0c0; }
-  .bd-sub { margin:0 0 8px; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:14px; color:rgba(255,255,255,.6); }
-  .bd-err { color:#ff8a80; }
-  .bd-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; }
-  .bd-list li { display:flex; align-items:center; gap:12px; min-height:44px; border-top:1px solid rgba(255,255,255,.08);
-    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:15px; font-variant-numeric:tabular-nums; animation:mpSeat .4s cubic-bezier(.2,.8,.2,1) both; }
-  .bd-list li:nth-child(2) { animation-delay:.04s; } .bd-list li:nth-child(3) { animation-delay:.08s; } .bd-list li:nth-child(n+4) { animation-delay:.12s; }
-  .bd-pos { width:18px; color:rgba(255,255,255,.5); font-variant-numeric:tabular-nums; }
-  .bd-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff; font-weight:500; }
-  .bd-time { color:#2de0c0; font-weight:600; }
-  .racebtn { min-height:32px; padding:0 12px; border-radius:6px; border:1px solid rgba(255,255,255,.18); background:none; color:#fff;
-    font-size:14px; font-weight:700; letter-spacing:1px; text-transform:uppercase; transition:background .2s, border-color .2s; }
-  .racebtn:hover { background:rgba(45,224,192,.14); border-color:transparent; color:#2de0c0; }
-  #board .close { margin-top:16px; height:44px; padding:0 22px; border-radius:8px; border:1px solid rgba(255,255,255,.14); background:none; color:#fff;
-    font-size:17px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; transition:background .2s; }
-  #board .close:hover { background:rgba(255,255,255,.08); }
-  .bd-scroll { overflow-x:auto; }
-  .weekTable { width:100%; border-collapse:collapse; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:13px; font-variant-numeric:tabular-nums; }
-  .weekTable td, .weekTable th { padding:6px 4px; text-align:center; vertical-align:top; border-top:1px solid rgba(255,255,255,.08); }
-  .weekTable th { border-top:0; font-family:'Barlow Condensed','Arial Narrow',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px;
-    text-transform:uppercase; color:rgba(255,255,255,.6); }
-  .weekTable th.today { color:#2de0c0; }
-  .weekTable .bd-time { display:block; font-size:13px; }
-  .bd-none { color:rgba(255,255,255,.3); }
+  #board { padding:20px 26px; border:2px solid #9fe; min-width:min(340px,calc(100vw - 20px)); }
+  #board h3 { margin-bottom:10px; color:#9fe; }
+  #board ol { padding-left:24px; line-height:1.9; margin:6px 0; }
+  #board .lvlbtns { margin-bottom:10px; }
+  #board .lvlbtns button { font-size:14px; padding:7px 11px; margin-right:5px; background:#222; color:#fff; border:1px solid #555; border-radius:5px; }
+  #board .close { margin-top:8px; background:#0f2a26; color:#2de0c0; border:1px solid #2de0c0; border-radius:6px; padding:7px 14px; }
+  .racebtn { font-size:13px; padding:3px 8px; margin-left:6px; background:#222; color:#9fe; border:1px solid #9fe; border-radius:4px; }
+  .weekTable { width:100%; border-collapse:collapse; font-size:14px; }
+  .weekTable td, .weekTable th { padding:4px 6px; text-align:center; }
   #mpResultsModal { padding:28px 36px; border:2px solid #2de0c0; min-width:min(360px,calc(100vw - 20px)); text-align:center; }
   #mpResultsModal h2 { color:#2de0c0; margin-bottom:4px; }
   #mpResultsModal .sub { color:#aaa; font-size:14px; margin-bottom:14px; }
@@ -621,7 +593,7 @@
     <div class="savePrivacy">Your name and time are shown publicly on today's leaderboard.</div>
   </div>
   <div id="board" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
-    <h3 id="boardTitle">Leaderboard</h3>
+    <h3 id="boardTitle">🏆 Leaderboard</h3>
     <div class="lvlbtns">
       <button data-lvl="easy">Easy</button>
       <button data-lvl="medium">Medium</button>

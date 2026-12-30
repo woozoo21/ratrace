@@ -286,23 +286,21 @@ async function saveScore() {
 
 async function renderBoard(view) {
   const list = $('boardList');
-  $('board').querySelectorAll('.lvlbtns button').forEach((b) => b.classList.toggle('active', b.dataset.lvl === view));
-  list.innerHTML = '<p class="bd-sub">Loading…</p>';
+  list.innerHTML = '<p style="color:#aaa">Loading…</p>';
   try {
     if (view === 'weekly') list.innerHTML = await weeklyHtml();
     else renderDaily(list, view, await loadBoard(view, true));
   } catch (e) {
     console.error(e);
-    list.innerHTML = '<p class="bd-sub bd-err">Could not load the leaderboard.</p>';
+    list.innerHTML = '<p style="color:#f66">Could not load the leaderboard.</p>';
   }
 }
 
 function renderDaily(list, lvl, rows) {
   const label = LEVELS[lvl].label;
-  if (!rows.length) { list.innerHTML = `<p class="bd-sub">No times yet for ${label} today. Be the first!</p>`; return; }
-  list.innerHTML = `<p class="bd-sub">${label}: today's top 10</p><ol class="bd-list">` + rows.map((s, i) =>
-    `<li><span class="bd-pos">${i + 1}</span><span class="bd-name">${escapeHtml(s.name)}</span>` +
-    `<span class="bd-time">${s.time.toFixed(2)}</span><button class="racebtn" data-i="${i}">Race ghost</button></li>`
+  if (!rows.length) { list.innerHTML = `<p>No times yet for <b>${label}</b> today. Be the first!</p>`; return; }
+  list.innerHTML = `<p style="color:#9fe">${label}: today's top 10</p><ol>` + rows.map((s, i) =>
+    `<li>${escapeHtml(s.name)} <span style="color:#2de0c0">${s.time.toFixed(2)}s</span> <button class="racebtn" data-i="${i}">Ghost Race</button></li>`
   ).join('') + '</ol>';
   list.querySelectorAll('.racebtn').forEach((btn) => {
     btn.onclick = () => {
@@ -330,19 +328,19 @@ async function weeklyHtml() {
     } catch (e) { console.error(e); }
     return { name: d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }), today: seed === TODAY, rows };
   }));
-  let html = '<p class="bd-sub">This week: top 3 each day</p><div class="bd-scroll"><table class="weekTable"><tr><td></td>';
-  for (const d of days) html += `<th${d.today ? ' class="today"' : ''}>${d.name}</th>`;
+  let html = '<p style="color:#9fe;margin-bottom:10px">This week: top 3 each day</p><table class="weekTable"><tr><td></td>';
+  for (const d of days) html += `<th style="color:${d.today ? '#2de0c0' : '#9fe'}">${d.name}</th>`;
   html += '</tr>';
-  [1, 2, 3].forEach((place, rank) => {
-    html += `<tr><td class="bd-pos">${place}</td>`;
+  ['🥇', '🥈', '🥉'].forEach((medal, rank) => {
+    html += `<tr><td>${medal}</td>`;
     for (const d of days) {
       const e = d.rows[rank];
-      html += '<td>' + (e ? `${escapeHtml(e.name)}<span class="bd-time">${e.time.toFixed(2)}</span>`
-                          : '<span class="bd-none">–</span>') + '</td>';
+      html += '<td>' + (e ? `${escapeHtml(e.name)}<br><span style="color:#2de0c0;font-size:11px">${e.time.toFixed(2)}s</span>`
+                          : '<span style="color:#555">–</span>') + '</td>';
     }
     html += '</tr>';
   });
-  return html + '</table></div>';
+  return html + '</table>';
 }
 
 /** Open or close the leaderboard; while open, Tab stays inside it. */
