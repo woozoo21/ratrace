@@ -352,8 +352,18 @@
   /* ── Modals ── */
   .modal { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:none; color:#fff; font-size:14px;
     background:rgba(20,20,20,0.95); border-radius:14px; z-index:45; max-height:86vh; max-width:calc(100vw - 20px); overflow-y:auto; }
-  #board { padding:20px 26px; border:1px solid rgba(255,255,255,.14); min-width:min(340px,calc(100vw - 20px)); }
-  #board h3 { margin-bottom:10px; color:#9fe; }
+  #board { overflow-x:hidden; padding:20px 26px; border:1px solid rgba(255,255,255,.14); min-width:min(340px,calc(100vw - 20px)); }
+  .boardHead { display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:10px; }
+  #board h3 { color:#9fe; }
+  #boardSub { color:#aaa; font-size:13px; white-space:nowrap; }
+  /* Switching tabs: the list slides in from the side you moved to (LeetBattle stepper motion). */
+  #boardList { transition:opacity .15s; }
+  #boardList.loading { opacity:.45; }
+  #boardList.step-fwd { animation:bdStepFwd .32s cubic-bezier(.2,.7,.2,1) both; }
+  #boardList.step-back { animation:bdStepBack .32s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes bdStepFwd { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:none; } }
+  @keyframes bdStepBack { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion:reduce) { #boardList.step-fwd, #boardList.step-back { animation:none; } }
   #board ol { padding-left:24px; line-height:1.9; margin:6px 0; }
   #board .lvlbtns { margin-bottom:10px; }
   #board .lvlbtns button { font-size:14px; padding:7px 11px; margin-right:5px; background:#222; color:#fff; border:1px solid #555; border-radius:5px; }
@@ -594,7 +604,7 @@
     <div class="savePrivacy">Your name and time are shown publicly on today's leaderboard.</div>
   </div>
   <div id="board" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
-    <h3 id="boardTitle">🏆 Leaderboard</h3>
+    <div class="boardHead"><h3 id="boardTitle">🏆 Leaderboard</h3><span id="boardSub"></span></div>
     <div class="lvlbtns">
       <button data-lvl="easy">Easy</button>
       <button data-lvl="medium">Medium</button>

@@ -286,27 +286,40 @@ async function saveScore() {
 
 let boardLevel = 'easy';      // the weekly view shows the level last picked on the board
 
+const BOARD_TABS = ['easy', 'medium', 'hard', 'weekly'];
+let boardView = null, boardToken = 0;
+
+/** Show one tab of the leaderboard. The old list stays (dimmed) while the new one loads,
+ *  then the new one slides in from the side of the tab you moved to. */
 async function renderBoard(view) {
   if (view !== 'weekly') boardLevel = view;
-  const list = $('boardList');
+  const list = $('boardList'), token = ++boardToken;
+  const step = boardView === null || boardView === view ? '' : BOARD_TABS.indexOf(view) > BOARD_TABS.indexOf(boardView) ? 'fwd' : 'back';
+  boardView = view;
   $('board').querySelectorAll('.lvlbtns button').forEach((b) => {
     b.classList.toggle('active', b.dataset.lvl === view);
     b.setAttribute('aria-pressed', b.dataset.lvl === view);
   });
-  list.innerHTML = '<p style="color:#aaa">Loading…</p>';
+  $('boardSub').textContent = view === 'weekly' ? `Top 3 each day on ${LEVELS[boardLevel].label}` : "Today's top 10";
+  if (!list.children.length) list.innerHTML = '<p style="color:#aaa">Loading…</p>';
+  list.classList.add('loading');
+  let html, rows;
   try {
-    if (view === 'weekly') list.innerHTML = await weeklyHtml();
-    else renderDaily(list, view, await loadBoard(view, true));
+    if (view === 'weekly') html = await weeklyHtml();
+    else rows = await loadBoard(view, true);
   } catch (e) {
     console.error(e);
-    list.innerHTML = '<p style="color:#f66">Could not load the leaderboard.</p>';
+    html = '<p style="color:#f66">Could not load the leaderboard.</p>';
   }
+  if (token !== boardToken) return;                        // a newer tab was picked meanwhile
+  list.classList.remove('loading', 'step-fwd', 'step-back');
+  if (rows) renderDaily(list, view, rows); else list.innerHTML = html;
+  if (step) { void list.offsetWidth; list.classList.add(`step-${step}`); }
 }
 
 function renderDaily(list, lvl, rows) {
-  const label = LEVELS[lvl].label;
-  if (!rows.length) { list.innerHTML = `<p>No times yet for <b>${label}</b> today. Be the first!</p>`; return; }
-  list.innerHTML = `<p style="color:#9fe">${label}: today's top 10</p><ol>` + rows.map((s, i) =>
+  if (!rows.length) { list.innerHTML = '<p>No times yet today. Be the first!</p>'; return; }
+  list.innerHTML = '<ol>' + rows.map((s, i) =>
     `<li>${escapeHtml(s.name)} <span style="color:#2de0c0">${s.time.toFixed(2)}s</span> <button class="racebtn" data-i="${i}">Ghost Race</button></li>`
   ).join('') + '</ol>';
   list.querySelectorAll('.racebtn').forEach((btn) => {
@@ -336,7 +349,7 @@ async function weeklyHtml() {
     } catch (e) { console.error(e); }
     return { name: d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }), today: seed === TODAY, rows };
   }));
-  let html = `<p style="color:#9fe;margin-bottom:10px">This week on ${LEVELS[boardLevel].label}: top 3 each day</p><table class="weekTable"><tr><td></td>`;
+  let html = '<table class="weekTable"><tr><td></td>';
   for (const d of days) html += `<th style="color:${d.today ? '#2de0c0' : '#9fe'}">${d.name}</th>`;
   html += '</tr>';
   ['🥇', '🥈', '🥉'].forEach((medal, rank) => {
@@ -353,6 +366,7 @@ async function weeklyHtml() {
 
 /** Open or close the leaderboard; while open, Tab stays inside it. */
 function setBoard(on) {
+  if (on && $('board').style.display !== 'block') boardView = null;   // no slide when the board first opens
   show('board', on);
   if (on) holdFocus($('board'));
   else releaseFocus($('board'));
