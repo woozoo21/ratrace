@@ -126,7 +126,11 @@ function askName() {
     input.value = store.get(NAME_KEY) || '';
     show('nameModal', true, 'flex');
     input.focus();
-    const close = (name) => { show('nameModal', false); resolve(name); };
+    const close = (name) => {
+      const modal = $('nameModal');
+      modal.classList.add('closing');                      // fade out, then hide
+      setTimeout(() => { show('nameModal', false); modal.classList.remove('closing'); resolve(name); }, 180);
+    };
     const ok = () => {
       const name = cleanName(input.value);
       if (isRudeName(name)) { input.value = ''; input.placeholder = 'Please pick a different name'; return; }
