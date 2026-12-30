@@ -289,6 +289,10 @@ let boardLevel = 'easy';      // the weekly view shows the level last picked on 
 async function renderBoard(view) {
   if (view !== 'weekly') boardLevel = view;
   const list = $('boardList');
+  $('board').querySelectorAll('.lvlbtns button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.lvl === view);
+    b.setAttribute('aria-pressed', b.dataset.lvl === view);
+  });
   list.innerHTML = '<p style="color:#aaa">Loading…</p>';
   try {
     if (view === 'weekly') list.innerHTML = await weeklyHtml();
