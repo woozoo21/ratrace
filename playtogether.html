@@ -298,7 +298,8 @@
     text-align:center; color:#ccc; background:#111; border:1px solid #666; border-bottom-width:2px; border-radius:3px; }
   #controls button { display:flex; justify-content:space-between; align-items:center; }
   #bottomBar button.active { border-color:#2de0c0; color:#2de0c0; background:#0f2a26; }
-  #btn-hard { margin-right:10px; }
+  #btn-hard, #btn-menu { margin-right:10px; }
+  #btn-menu::before { content:'←'; margin-right:6px; opacity:.7; }
   #controls { position:absolute; right:0; bottom:calc(100% + 6px); width:230px; display:none; flex-direction:column; gap:6px; padding:8px;
     background:rgba(12,14,18,0.95); border:1px solid #333; border-radius:6px; }
   body.menu-open #controls { display:flex; }
@@ -383,7 +384,7 @@
     body.menu-open #barPanel { display:flex; }
     #barMain { flex-wrap:wrap; }
     #barMain button { flex:1 1 80px; }
-    #btn-hard { margin-right:0; }
+    #btn-hard, #btn-menu { margin-right:0; }
     #controls, body.menu-open #controls { position:static; display:flex; flex-direction:row; flex-wrap:wrap; width:auto; padding:0; background:none; border:0; }
     #controls button { flex:1 1 120px; }
     #win { top:auto; bottom:10px; }

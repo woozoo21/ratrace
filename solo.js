@@ -364,6 +364,7 @@ function toggleBot() {
 const onOff = (v) => (v ? 'On' : 'Off');
 // [id, key, label(), action, main] — `main` buttons sit on the bottom bar, the rest behind "More".
 const BUTTONS = [
+  ['menu',    'escape', () => 'Menu', goMenu, true],
   ['easy',    '1', () => 'Easy',    () => setLevel('easy'),   true],
   ['medium',  '2', () => 'Medium',  () => setLevel('medium'), true],
   ['hard',    '3', () => 'Hard',    () => setLevel('hard'),   true],
@@ -376,8 +377,14 @@ const BUTTONS = [
   ['night',   'n', () => `Night: ${onOff(settings.night)}`, () => setNight(!settings.night)],
   ['minimap', 'm', () => `Minimap: ${onOff(settings.minimap)}`, () => setMinimap(!settings.minimap)],
   ['splits',  't', () => `Sectors: ${onOff(splitsOn)}`, () => { splitsOn = !splitsOn; setSplitsVisible(splitsOn); }],
-  ['menu',    '',  () => 'Main menu', () => window.showScreen('start')],
 ];
+
+/** Esc: close whatever is open first (leaderboard, More), otherwise back to the main menu. */
+function goMenu() {
+  if ($('board').style.display === 'block') { show('board', false); return; }
+  if (document.body.classList.contains('menu-open')) { document.body.classList.remove('menu-open'); return; }
+  window.showScreen('start');
+}
 
 function syncButtons() {
   for (const [id, key, label] of BUTTONS) {
@@ -386,9 +393,9 @@ function syncButtons() {
     b.textContent = label();
     if (key) {                                             // show the hotkey as a key cap on the button
       const cap = document.createElement('kbd');
-      cap.textContent = key.toUpperCase();
+      cap.textContent = key === 'escape' ? 'Esc' : key.toUpperCase();
       b.appendChild(cap);
-      b.setAttribute('aria-keyshortcuts', key.toUpperCase());
+      b.setAttribute('aria-keyshortcuts', key === 'escape' ? 'Escape' : key.toUpperCase());
     }
     b.classList.toggle('active', id === levelKey || (id === 'ghost' && ghostOn) || (id === 'bot' && botOn));
   }
