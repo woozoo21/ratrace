@@ -305,19 +305,30 @@
     opacity:0; pointer-events:none; transition:transform .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1), opacity .2s; }
   #dockGlide.on { opacity:1; }
   #bottomBar button { position:relative; z-index:1; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:0; border-radius:8px;
-    background:none; color:#94a69e; font-family:inherit; font-size:17px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap;
+    background:none; color:#d7e0dc; font-family:inherit; font-size:18px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; white-space:nowrap;
     transition:color .25s, background .2s; }
-  #bottomBar button:hover { color:#e6eeea; }
-  #bottomBar kbd { display:inline-block; margin-left:8px; min-width:18px; padding:1px 5px; font-family:inherit;
-    font-size:13px; font-weight:600; letter-spacing:.5px; line-height:16px; text-align:center; color:#94a69e; background:#18231f; border-radius:4px; }
-  #controls button { justify-content:space-between; }
+  #bottomBar button:hover { color:#fff; }
+  /* Key caps: light keys with a 3D lip, shown before the label; they press down when used */
+  #bottomBar kbd { display:inline-grid; place-items:center; min-width:24px; height:24px; margin-right:9px; padding:0 6px; border-radius:5px;
+    background:#e9efed; color:#0b1210; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:0; box-shadow:0 3px 0 #8fa09a;
+    transition:transform .08s, box-shadow .08s, background .2s; }
+  #bottomBar button.press kbd { transform:translateY(2px); box-shadow:0 1px 0 #8fa09a; }
+  #bottomBar button.active kbd { background:#2de0c0; box-shadow:0 3px 0 #168f79; }
+  #bottomBar button.active.press kbd { box-shadow:0 1px 0 #168f79; }
+  #controls button { justify-content:flex-start; }
   /* Touch screens have no keys: hide the key caps on buttons. */
   @media (hover:none) and (pointer:coarse) { #bottomBar kbd { display:none; } }
-  #bottomBar button.active { color:#e6eeea; }
+  /* Narrower laptop windows: tighten the dock so it fits (phones get the compact menu below 700px) */
+  @media (max-width:1060px) {
+    #bottomBar button { padding:0 9px; font-size:16px; letter-spacing:1px; }
+    #bottomBar kbd { min-width:21px; height:21px; margin-right:7px; font-size:13px; }
+    #btn-hard, #btn-menu { margin-right:7px; }
+  }
+  @media (max-width:880px) { #bottomBar { transform:translateX(-50%) scale(.84); transform-origin:50% 100%; } }
+  #bottomBar button.active { color:#fff; }
   #bottomBar #btn-ghost.active, #bottomBar #btn-bot.active { color:#2de0c0; }
   #btn-hard, #btn-menu { margin-right:9px; }
   #btn-hard::after, #btn-menu::after { content:''; position:absolute; right:-6px; top:12px; bottom:12px; width:1px; background:#24312c; }
-  #btn-menu::before { content:'←'; margin-right:6px; opacity:.7; }
   #controls { position:absolute; right:0; bottom:calc(100% + 8px); width:250px; display:none; flex-direction:column; gap:2px; padding:5px;
     background:rgba(17,26,23,.96); border:1px solid #24312c; border-radius:12px; }
   body.menu-open #controls { display:flex; }

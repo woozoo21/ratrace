@@ -399,7 +399,7 @@ function toggleBot() {
 const onOff = (v) => (v ? 'On' : 'Off');
 // [id, key, label(), action, main] — `main` buttons sit on the bottom bar, the rest behind "More".
 const BUTTONS = [
-  ['menu',    'escape', () => 'Menu', goMenu, true],
+  ['menu',    'escape', () => '← Menu', goMenu, true],
   ['easy',    '1', () => 'Easy',    () => setLevel('easy'),   true],
   ['medium',  '2', () => 'Medium',  () => setLevel('medium'), true],
   ['hard',    '3', () => 'Hard',    () => setLevel('hard'),   true],
@@ -430,13 +430,21 @@ function syncButtons() {
     if (key) {                                             // show the hotkey as a key cap on the button
       const cap = document.createElement('kbd');
       cap.textContent = key === 'escape' ? 'Esc' : key.toUpperCase();
-      b.appendChild(cap);
+      b.prepend(cap);                                      // key first, then the label
       b.setAttribute('aria-keyshortcuts', key === 'escape' ? 'Escape' : key.toUpperCase());
     }
     b.classList.toggle('active', id === levelKey || (id === 'ghost' && ghostOn) || (id === 'bot' && botOn));
   }
   moveGlide();
   requestAnimationFrame(moveGlide);                        // the dock may only just have become visible
+}
+
+/** Press the button's key cap down for a moment, so a hotkey shows which button it hit. */
+function pressKey(id) {
+  const b = $(`btn-${id}`);
+  if (!b) return;
+  b.classList.add('press');
+  setTimeout(() => b.classList.remove('press'), 140);
 }
 
 /** Slide the dock's highlight under the selected level button. */
@@ -460,7 +468,7 @@ function buildControls() {
   for (const [id, , , action, main] of BUTTONS) {
     const b = document.createElement('button');
     b.id = `btn-${id}`;
-    b.onclick = () => { action(); syncButtons(); document.body.classList.remove('menu-open'); b.blur(); };
+    b.onclick = () => { action(); syncButtons(); pressKey(id); document.body.classList.remove('menu-open'); b.blur(); };
     $(main ? 'barMain' : 'controls').appendChild(b);
   }
   syncButtons();
@@ -475,7 +483,7 @@ function bindOnce() {
   window.addEventListener('keydown', (e) => {
     if (!active || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     const hit = BUTTONS.find(b => b[1] && b[1] === e.key.toLowerCase());
-    if (hit) { hit[3](); syncButtons(); }
+    if (hit) { hit[3](); syncButtons(); pressKey(hit[0]); }
   });
   ghostMesh = makeRat({ opacity: 0.35 });
   botMesh   = makeRat({ tint: '#ff4444' });
