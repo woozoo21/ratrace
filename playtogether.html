@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rat Race</title>
 <meta name="description" content="Race a rat through a new 3D maze every day. Grab the cheese, beat the clock, race ghosts, or race friends with up to 10 rats. Free in your browser.">
 <meta property="og:type" content="website">
@@ -23,6 +23,9 @@
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
   input { -webkit-user-select:text; user-select:text; }
   button { font-family:monospace; cursor:pointer; touch-action:manipulation; }
+  /* One focus ring for everything you can tab to (the home menu shows focus with its sliding bar instead). */
+  :where(button, a, select, #nameInput, #boardList [tabindex]):not(.hm-item):focus-visible { outline:2px solid #2de0c0; outline-offset:2px; }
+  :where(button, a):focus:not(:focus-visible) { outline:none; }
 
   /* ── Screens ── */
   .screen { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:100; }
@@ -41,7 +44,8 @@
   .hm-chip { display:flex; align-items:center; height:30px; padding:0 12px; border-radius:15px; background:rgba(10,12,16,.6); color:#cfd6d4;
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.1); font-size:14px; font-weight:600;
     letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; }
-  .hm-toprun { padding-right:12px; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#aeb8b6; white-space:nowrap;
+  .hm-sep { width:1px; height:13px; margin:0 10px; background:rgba(255,255,255,.28); }
+  .hm-toprun { padding-right:12px; font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#aeb8b6; white-space:nowrap;
     text-shadow:0 1px 8px rgba(0,0,0,.7); animation:hmFade .5s ease-out; }
   .hm-toprun b { margin-left:6px; font-size:14px; font-weight:700; letter-spacing:1.5px; color:#fff; }
   @keyframes hmFade { from { opacity:0; } }
@@ -74,7 +78,7 @@
 
   .hm-panel { position:absolute; left:min(450px,100%); top:var(--railTop); width:min(380px,calc(100vw - 32px)); padding:20px 24px 22px;
     background:rgba(10,12,16,.72); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.09);
-    border-left:3px solid var(--teal); opacity:0; transform:translateX(-14px); visibility:hidden;
+    border-radius:12px; opacity:0; transform:translateX(-14px); visibility:hidden;
     transition:opacity .25s, transform .3s var(--ease), visibility 0s .3s; }
   .hm-panel.open { opacity:1; transform:none; visibility:visible; transition-delay:0s; }
   .hm-panel section { display:none; }
@@ -83,7 +87,7 @@
   .hm-panel h4 { font-size:13px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--teal); margin:14px 0 6px; }
   .hm-panel p, .hm-panel li { font-family:system-ui,-apple-system,'Segoe UI',sans-serif; font-size:14px; line-height:1.6; color:#cfd6d4; }
   .hm-panel ul { list-style:none; }
-  .hm-panel kbd { display:inline-block; min-width:22px; padding:0 5px; margin-right:2px; font-family:monospace; font-size:12px; line-height:19px; text-align:center;
+  .hm-panel kbd { display:inline-block; min-width:22px; padding:0 5px; margin-right:2px; font-family:monospace; font-size:13px; line-height:19px; text-align:center;
     color:#fff; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); border-bottom-width:2px; border-radius:4px; }
   .hm-toggle { display:flex; justify-content:space-between; align-items:center; width:100%; height:44px; padding:0; background:none; border:0;
     border-bottom:1px solid rgba(255,255,255,.08); color:rgba(255,255,255,.8); font-size:18px; font-weight:600; letter-spacing:2px; text-transform:uppercase;
@@ -101,10 +105,9 @@
   .hm-foot { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; padding:20px var(--pad);
     pointer-events:none; text-transform:uppercase; }
   #hmDesc { font-size:16px; font-weight:600; letter-spacing:1.5px; color:#d5dcda; min-height:20px; }
-  .hm-sep { width:1px; height:13px; margin:0 10px; background:rgba(255,255,255,.28); }
-  #level { display:inline-flex; align-items:center; }
-  #level .hm-sep { height:11px; margin:0 8px; }
-  .hm-hint { display:flex; align-items:center; font-size:12px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
+  .hm-sectors li { display:flex; align-items:center; gap:10px; }
+  .hm-dot { width:10px; height:10px; border-radius:2px; flex:none; }
+  .hm-hint { display:flex; align-items:center; font-size:13px; font-weight:600; letter-spacing:2px; color:#8b9593; white-space:nowrap; }
 
   .hm-ticks { display:flex; justify-content:flex-end; gap:5px; margin-bottom:9px; }
   .hm-ticks span { position:relative; width:22px; height:2px; background:rgba(255,255,255,.22); overflow:hidden; }
@@ -145,54 +148,101 @@
   }
 
   /* Same curve and focus ring on the other screens' buttons */
-  .mpBox button, .ghostBtn, #startGameBtn, #mpLevelSelect button, #nameModal button {
-    transition:background .22s, border-color .22s, color .22s, transform .22s cubic-bezier(.2,.8,.2,1); }
-  .mpBox button:hover, #startGameBtn:hover, #nameModalBtn:hover { transform:translateY(-1px); }
-  .mpBox button:active, #startGameBtn:active, #nameModalBtn:active { transform:translateY(0) scale(.985); }
-  .mpBox button:focus-visible, .ghostBtn:focus-visible, #startGameBtn:focus-visible, #mpLevelSelect button:focus-visible,
-  #nameModal button:focus-visible { outline:2px solid #2de0c0; outline-offset:2px; }
 
-  #mpScreen, #lobbyScreen { gap:20px; background:radial-gradient(ellipse at center,#1a1a2a 0%,#0a0a0a 100%); overflow-y:auto; padding:16px; }
-  #mpScreen h2 { font-size:36px; color:#9fe; text-shadow:0 0 20px #9fe8; }
-  .mpRules { color:#aaa; font-size:13px; text-align:center; line-height:2; background:rgba(0,0,0,0.5); padding:12px 24px;
-    border-radius:8px; border:1px solid #333; max-width:320px; }
-  .mpBox { background:#111; border:2px solid #9fe; border-radius:12px; padding:28px 36px; display:flex; flex-direction:column;
-    gap:14px; width:min(320px,100%); align-items:center; }
-  .mpBox input { font-family:monospace; font-size:22px; padding:10px 14px; border-radius:8px; border:1px solid #555;
-    background:#0a0a0a; color:#fff; width:100%; text-align:center; text-transform:uppercase; letter-spacing:6px; }
-  .mpBox button { font-size:16px; padding:12px 24px; border-radius:8px; border:2px solid #9fe; background:#0a1a0a; color:#9fe; width:100%; transition:all 0.2s; }
-  .mpBox button:hover { background:#1a3a1a; }
-  .mpBox label { color:#aaa; font-size:13px; }
-  .mpOrDiv { color:#555; font-size:18px; }
-  #mpError { color:#f77; font-size:13px; min-height:16px; }
-  .ghostBtn { background:none; border:1px solid #555; color:#aaa; font-size:13px; padding:8px 16px; border-radius:6px; }
-  .ghostBtn:hover { color:#fff; }
-  #lobbyScreen h2 { color:#9fe; font-size:28px; }
-  #roomCodeDisplay { font-size:48px; color:#2de0c0; letter-spacing:10px; text-shadow:0 0 20px #2de0c088; -webkit-user-select:text; user-select:text; }
-  #lobbyPlayers { background:#111; border:2px solid #9fe; border-radius:12px; padding:20px 30px; min-width:300px; min-height:120px; }
-  #lobbyPlayers h3 { color:#9fe; margin-bottom:10px; }
-  #playerList { list-style:none; line-height:2; font-size:15px; }
-  #startGameBtn { font-size:18px; padding:14px 32px; border-radius:10px; border:2px solid #2de0c0; background:#0f2a26; color:#2de0c0; display:none; }
-  #startGameBtn:hover { background:#14403a; }
-  #mpLevelSelect { display:flex; gap:10px; }
-  #mpLevelSelect button { font-size:13px; padding:8px 16px; border-radius:6px; border:1px solid #555; background:#222; color:#fff; }
-  #mpLevelSelect button.active { border-color:#2de0c0; color:#2de0c0; background:#0f2a26; }
-  #mpLevelSelect button:disabled { opacity:0.6; cursor:default; }
-  #waitingMsg { color:#aaa; font-size:13px; }
+  /* ── Multiplayer + lobby: code boxes in the middle, one teal action ── */
+  .mp { gap:26px; padding:72px 20px 40px; overflow-y:auto; justify-content:center; color:#fff; background:#050708;
+    font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; --teal:#2de0c0; --line:rgba(255,255,255,.14); }
+  .mp button { font-family:inherit; }
+  .mp-back { position:absolute; top:18px; left:clamp(16px,4vw,40px); background:none; border:0; color:rgba(255,255,255,.6);
+    font-size:15px; font-weight:600; letter-spacing:2px; text-transform:uppercase; padding:6px 0; }
+  .mp-back:hover { color:#fff; }
+  .mp-title { font-size:clamp(46px,8vw,76px); line-height:1; font-weight:800; font-style:italic; letter-spacing:1px; text-transform:uppercase; }
+  .mp-title em { font-style:inherit; color:var(--teal); }
+  .mp-join { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .mp-label { font-size:13px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  .mp-label.on { color:var(--teal); }
+  .mp-boxes { position:relative; display:flex; gap:clamp(10px,2vw,16px); }
+  .mp-box { display:flex; align-items:center; justify-content:center; width:clamp(58px,13vw,84px); height:clamp(72px,16vw,104px);
+    border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.03); font-size:clamp(38px,8vw,56px); font-weight:800;
+    transition:border-color .2s, background .2s; }
+  .mp-box.cur { border-color:rgba(255,255,255,.45); background:rgba(255,255,255,.06); }
+  .mp-box.cur::after { content:''; width:2px; height:44%; background:var(--teal); animation:mpBlink 1s steps(1) infinite; }
+  .mp-boxes.mp-lit .mp-box, .mp-boxes.full .mp-box { border-color:var(--teal); }
+  @keyframes mpBlink { 50% { opacity:0; } }
+  #roomCodeInput { position:absolute; inset:0; width:100%; opacity:0; border:0; cursor:text; font-size:16px; }
+  .mp-slot { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .mp-primary { height:52px; padding:0 40px; border:0; border-radius:8px; background:var(--teal); color:#04110e; font-size:20px; font-weight:800;
+    letter-spacing:2px; text-transform:uppercase; transition:filter .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
+  .mp-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .mp-primary:active { transform:scale(.985); }
+  .mp-primary:disabled { opacity:.55; cursor:default; transform:none; }
+  .mp-primary:focus-visible, .mp-back:focus-visible, .mp-seg button:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+  #mpError { color:#ff8a80; font-size:15px; letter-spacing:.5px; }
+  #mpError:empty { display:none; }
+  .mp-or { display:flex; align-items:center; gap:18px; width:min(420px,100%); color:rgba(255,255,255,.6); font-size:14px; letter-spacing:2px; text-transform:uppercase; }
+  .mp-or span { flex:1; height:1px; background:var(--line); }
+  .mp-rules { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; margin-top:10px;
+    font-size:14px; letter-spacing:1.5px; text-transform:uppercase; text-align:center; color:rgba(255,255,255,.6); }
+  .mp-card { width:min(420px,100%); border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.03); padding:16px 20px; }
+  .mp-cardhead { display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px; font-weight:700; letter-spacing:3px;
+    text-transform:uppercase; color:rgba(255,255,255,.6); }
+  #playerList { list-style:none; display:flex; flex-direction:column; gap:2px; min-height:36px; }
+  #playerList li { display:flex; align-items:center; gap:10px; height:34px; font-size:20px; font-weight:600; letter-spacing:1px; }
+  #playerList li i { width:10px; height:10px; border-radius:50%; flex:none; }
+  #playerList li small { margin-left:auto; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  .mp-seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .mp-seg button { background:none; border:0; color:rgba(255,255,255,.6); font-size:16px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    padding:10px 22px; transition:background .2s, color .2s; }
+  .mp-seg button + button { border-left:1px solid var(--line); }
+  .mp-seg button.active { background:rgba(45,224,192,.14); color:var(--teal); }
+  .mp-seg button:disabled { cursor:default; }
+  #startGameBtn { display:none; }
+  /* Motion: screens rise in piece by piece, boxes flip up, letters drop in, the code lights up. */
+  .mp.entering > * { animation:mpRise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 70ms); }
+  .mp.leaving > * { animation:mpOut .26s ease-in both; animation-delay:calc(var(--i, 0) * 25ms); }
+  .mp.entering .mp-boxes .mp-box { animation:mpBoxIn .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.18s + var(--b, 0) * 70ms); }
+  .mp-boxes { perspective:600px; }
+  .mp-ch { display:inline-block; animation:mpDrop .45s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--b, 0) * 80ms); }
+  .mp-boxes.glow .mp-box { animation:mpLit .9s ease-out both; animation-delay:calc(var(--b, 0) * 80ms); }
+  .mp-go { animation:mpPop .42s cubic-bezier(.2,.8,.2,1) both; }
+  #playerList li.new { animation:mpSeat .45s cubic-bezier(.2,.8,.2,1) both; }
+  #mpError:not(:empty) { animation:mpPop .3s ease-out both; }
+  .mp-boxes.shake { animation:mpShake .36s ease-out; }
+  @keyframes mpRise { from { opacity:0; transform:translateY(14px); filter:blur(6px); } to { opacity:1; transform:none; filter:none; } }
+  @keyframes mpOut { to { opacity:0; transform:translateY(-12px); filter:blur(4px); } }
+  @keyframes mpBoxIn { from { opacity:0; transform:translateY(16px) rotateX(-40deg); } to { opacity:1; transform:none; } }
+  @keyframes mpDrop { 0% { opacity:0; transform:translateY(-30px) scale(.8); } 70% { opacity:1; transform:translateY(3px) scale(1.04); } 100% { transform:none; } }
+  @keyframes mpLit { 0% { box-shadow:0 0 0 0 transparent; } 40% { border-color:var(--teal); box-shadow:0 0 0 6px rgba(45,224,192,.2); }
+    100% { border-color:var(--teal); box-shadow:0 0 0 0 transparent; } }
+  @keyframes mpPop { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes mpPopOut { to { opacity:0; transform:scale(.97); } }
+  @keyframes mpFade { from { opacity:0; } }
+  @keyframes mpFadeOut { to { opacity:0; } }
+  @keyframes mpSeat { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes mpShake { 16% { transform:translateX(-10px); } 33% { transform:translateX(10px); } 50% { transform:translateX(-6px); }
+    66% { transform:translateX(6px); } 83% { transform:translateX(-3px); } }
+  @media (prefers-reduced-motion:reduce) {
+    .mp.entering > *, .mp.leaving > *, .mp.entering .mp-boxes .mp-box, .mp-ch, .mp-boxes.glow .mp-box, .mp-go, #playerList li.new,
+    #mpError:not(:empty), .mp-boxes.shake, #nameModal, .nm-card, #nameModal.closing, #nameModal.closing .nm-card, #win { animation:none; }
+  }
+  @media (max-width:560px) { .mp-rules { flex-direction:column; gap:6px; } .mp-rules .hm-sep { display:none; } }
+  #waitingMsg { color:rgba(255,255,255,.6); font-size:15px; letter-spacing:2px; text-transform:uppercase; }
 
   /* ── Game HUD ── */
   #gameScreen { position:absolute; inset:0; display:none; color:#fff; }
   #gameScreen canvas { display:block; touch-action:none; }
   #backBtn { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:41; background:#222; color:#aaa;
-    border:1px solid #555; border-radius:6px; padding:6px 14px; font-size:12px; }
+    border:1px solid #555; border-radius:6px; padding:6px 14px; font-size:14px; }
   #backBtn:hover { background:#333; color:#fff; }
   body.solo #backBtn { display:none; }
 
   /* Timing tower (solo: sectors; multiplayer: live standings) */
   .tower { position:absolute; top:10px; left:10px; width:252px; display:none; background:rgba(12,14,18,0.88); border:1px solid #333;
     border-radius:6px; overflow:hidden; pointer-events:none; z-index:10; font-size:13px; }
-  .tower-head { display:flex; justify-content:space-between; align-items:baseline; padding:8px 12px 0; color:#9fe; font-size:12px;
+  .tower-head { display:flex; justify-content:space-between; align-items:baseline; padding:8px 12px 0; color:#9fe; font-size:13px;
     letter-spacing:1px; text-transform:uppercase; }
+  #level { display:inline-flex; align-items:center; }
+  #level .hm-sep { height:11px; margin:0 8px; }
   .tower-main { display:flex; justify-content:space-between; align-items:baseline; padding:0 12px 8px; }
   #mpTimer { font-size:38px; font-weight:bold; line-height:1.1; color:#2de0c0; }
   #info .tower-head { padding-bottom:8px; }
@@ -202,14 +252,14 @@
   .tower .lbl, .tower .pos { color:#aaa; width:30px; }
   .tower .pos { width:16px; text-align:right; }
   .tower .time, .tower .name { flex:1; min-width:0; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .tower .delta, .tower .val { color:#bbb; font-size:12px; }
+  .tower .delta, .tower .val { color:#bbb; font-size:13px; }
   .tower li.active .swatch { background:#fff; }
   .tower li.sec-purple .swatch { background:#b06cff; } .tower li.sec-purple .delta { color:#d2a8ff; font-weight:bold; }
   .tower li.sec-green  .swatch { background:#35d06b; } .tower li.sec-green  .delta { color:#5be38a; font-weight:bold; }
   .tower li.sec-yellow .swatch { background:#ffcc00; } .tower li.sec-yellow .delta { color:#ffd84d; }
   .tower li.me { background:#1f2530; }
   .tower li.done .val { color:#5be38a; font-weight:bold; }
-  .tower .tag { color:#2de0c0; font-size:11px; font-weight:bold; }
+  .tower .tag { color:#2de0c0; font-size:13px; font-weight:bold; }
   #ghosthud, #mpStatus { padding:7px 12px 9px; display:flex; flex-direction:column; gap:3px; }
   #ghosthud:empty, #mpStatus:empty { display:none; }
   #mpStatus { white-space:pre-line; color:#ddd; display:block; }
@@ -224,47 +274,71 @@
   .qbox { display:flex; flex-direction:column; background:rgba(8,9,12,0.92); border-radius:2px; overflow:hidden; min-width:150px; }
   .qhead { display:flex; align-items:center; gap:8px; padding:6px 10px; background:#000; }
   .qbadge { background:#fff; color:#000; font-weight:bold; font-size:14px; padding:1px 6px; border-radius:2px; }
-  .qname { font-size:17px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; padding-left:8px; border-left:3px solid #2de0c0; }
+  .qname { font-size:17px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; padding-left:8px; }
   .qbody { display:flex; align-items:center; justify-content:center; gap:14px; padding:6px 12px; }
   #timer { font-size:34px; line-height:1; min-width:108px; }
-  .qrival { display:flex; flex-direction:column; align-items:center; padding-left:14px; border-left:1px solid #444; color:#ccc; font-size:11px;
+  .qrival { display:flex; flex-direction:column; align-items:center; padding-left:14px; border-left:1px solid #444; color:#ccc; font-size:13px;
     text-transform:uppercase; letter-spacing:1px; }
   #qRivalTime { font-size:19px; color:#ddd; letter-spacing:0; }
   #qStrip { display:flex; gap:2px; background:#000; }
-  #qStrip span { flex:1; min-width:9px; height:15px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; background:#26282e; }
+  #qStrip span { flex:1; min-width:9px; height:16px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; background:#26282e; }
   #qStrip span.active { background:#5a5d66; }
   #qStrip .sec-purple, #qLast.sec-purple { background:#9a3cf0; }
   #qStrip .sec-green, #qLast.sec-green { background:#2fb85a; }
   #qStrip .sec-yellow, #qLast.sec-yellow { background:#d9ac00; color:#000; }
   #qGapVal { font-size:26px; line-height:1.3; color:#ddd; }
   #qGapVal.ahead { color:#5be38a; } #qGapVal.behind { color:#ffd84d; }
-  #qLast { min-height:15px; padding:0 8px; font-size:11px; line-height:15px; text-align:center; background:#26282e; white-space:nowrap; }
+  #qLast { min-height:18px; padding:0 8px; font-size:13px; line-height:18px; text-align:center; background:#26282e; white-space:nowrap; }
 
   #minimap { position:absolute; top:10px; right:10px; width:170px; height:170px; background:rgba(0,0,0,0.6); border:2px solid #888;
     border-radius:8px; z-index:10; }
 
   /* Bottom bar: the buttons you use most; everything else behind "More" */
-  #bottomBar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:none; align-items:center; gap:6px; padding:6px;
-    background:rgba(12,14,18,0.88); border:1px solid #333; border-radius:6px; z-index:40; }
+  /* Dock: game font (Barlow Condensed), one highlight that glides to the selected level, LeetBattle style */
+  #bottomBar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); display:none; align-items:center; gap:2px; padding:5px;
+    background:rgba(17,26,23,.92); border:1px solid #24312c; border-radius:12px; z-index:40;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; }
   body.solo #bottomBar { display:flex; }
   #barPanel { display:contents; }
-  #barMain { display:flex; gap:6px; }
-  #bottomBar button { background:#222; color:#fff; border:1px solid #555; border-radius:6px; padding:8px 12px; font-size:13px; white-space:nowrap; }
-  #bottomBar button:hover { background:#333; }
-  #bottomBar kbd { display:inline-block; margin-left:8px; min-width:18px; padding:0 4px; font-family:monospace; font-size:11px; line-height:16px;
-    text-align:center; color:#ccc; background:#111; border:1px solid #666; border-bottom-width:2px; border-radius:3px; }
-  #controls button { display:flex; justify-content:space-between; align-items:center; }
-  #bottomBar button.active { border-color:#2de0c0; color:#2de0c0; background:#0f2a26; }
-  #btn-hard { margin-right:10px; }
-  #controls { position:absolute; right:0; bottom:calc(100% + 6px); width:230px; display:none; flex-direction:column; gap:6px; padding:8px;
-    background:rgba(12,14,18,0.95); border:1px solid #333; border-radius:6px; }
+  #barMain { position:relative; display:flex; gap:2px; }
+  #dockGlide { position:absolute; left:0; top:0; width:0; height:0; border-radius:8px; background:#18231f; box-shadow:inset 0 -2px 0 #2de0c0;
+    opacity:0; pointer-events:none; transition:transform .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+  #dockGlide.on { opacity:1; }
+  #bottomBar button { position:relative; z-index:1; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:0; border-radius:8px;
+    background:none; color:#d7e0dc; font-family:inherit; font-size:18px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; white-space:nowrap;
+    transition:color .25s, background .2s; }
+  #bottomBar button:hover { color:#fff; }
+  /* Key caps: light keys with a 3D lip, shown before the label; they press down when used */
+  #bottomBar kbd { display:inline-grid; place-items:center; min-width:24px; height:24px; margin-right:9px; padding:0 6px; border-radius:5px;
+    background:#e9efed; color:#0b1210; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:0; box-shadow:0 3px 0 #8fa09a;
+    transition:transform .08s, box-shadow .08s, background .2s; }
+  #bottomBar button.press kbd { transform:translateY(2px); box-shadow:0 1px 0 #8fa09a; }
+  #bottomBar button.active kbd { background:#2de0c0; box-shadow:0 3px 0 #168f79; }
+  #bottomBar button.active.press kbd { box-shadow:0 1px 0 #168f79; }
+  #controls button { justify-content:flex-start; }
+  /* Touch screens have no keys: hide the key caps on buttons. */
+  @media (hover:none) and (pointer:coarse) { #bottomBar kbd { display:none; } }
+  /* Narrower laptop windows: tighten the dock so it fits (phones get the compact menu below 700px) */
+  @media (max-width:1060px) {
+    #bottomBar button { padding:0 9px; font-size:16px; letter-spacing:1px; }
+    #bottomBar kbd { min-width:21px; height:21px; margin-right:7px; font-size:13px; }
+    #btn-hard, #btn-menu { margin-right:7px; }
+  }
+  @media (max-width:880px) { #bottomBar { transform:translateX(-50%) scale(.84); transform-origin:50% 100%; } }
+  #bottomBar button.active { color:#fff; }
+  #bottomBar #btn-ghost.active, #bottomBar #btn-bot.active { color:#2de0c0; }
+  #btn-hard, #btn-menu { margin-right:9px; }
+  #btn-hard::after, #btn-menu::after { content:''; position:absolute; right:-6px; top:12px; bottom:12px; width:1px; background:#24312c; }
+  #controls { position:absolute; right:0; bottom:calc(100% + 8px); width:250px; display:none; flex-direction:column; gap:2px; padding:5px;
+    background:rgba(17,26,23,.96); border:1px solid #24312c; border-radius:12px; }
   body.menu-open #controls { display:flex; }
   #controls button { text-align:left; }
 
   /* Result card, on the right so it never covers the rat */
   /* Result card: same look as the leaderboard (monospace, dark panel, thin border) */
   #win { position:absolute; right:12px; top:200px; width:320px; max-width:calc(100vw - 24px); display:none; flex-direction:column; gap:12px;
-    padding:20px 22px; background:rgba(20,20,20,0.95); border:1px solid rgba(255,255,255,.14); border-radius:14px; z-index:20; color:#fff; font-size:14px; }
+    padding:20px 22px; background:rgba(20,20,20,0.95); border:1px solid rgba(255,255,255,.14); border-radius:14px; z-index:20; color:#fff; font-size:14px;
+    animation:mpPop .42s cubic-bezier(.2,.8,.2,1) both; }
   #winHead { display:flex; justify-content:space-between; align-items:baseline; }
   #winHead span:first-child { font-size:17px; font-weight:bold; color:#9fe; }
   #winTime { font-size:28px; font-weight:bold; color:#2de0c0; }
@@ -293,18 +367,41 @@
   /* ── Modals ── */
   .modal { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:none; color:#fff; font-size:14px;
     background:rgba(20,20,20,0.95); border-radius:14px; z-index:45; max-height:86vh; max-width:calc(100vw - 20px); overflow-y:auto; }
-  #board { padding:20px 26px; border:1px solid rgba(255,255,255,.14); min-width:min(340px,calc(100vw - 20px)); }
-  #board h3 { margin-bottom:10px; color:#9fe; }
+  #board { overflow-x:hidden; padding:20px 26px; border:1px solid rgba(255,255,255,.14); min-width:min(340px,calc(100vw - 20px)); }
+  .boardHead { display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:10px; }
+  #board h3 { color:#9fe; }
+  #boardSub { color:#aaa; font-size:13px; white-space:nowrap; }
+  /* Switching tabs: the list slides in from the side you moved to (LeetBattle stepper motion). */
+  #boardList { transition:opacity .15s; }
+  #boardList.loading { opacity:.45; }
+  #boardList.step-fwd { animation:bdStepFwd .32s cubic-bezier(.2,.7,.2,1) both; }
+  #boardList.step-back { animation:bdStepBack .32s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes bdStepFwd { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:none; } }
+  @keyframes bdStepBack { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion:reduce) { #boardList.step-fwd, #boardList.step-back { animation:none; } #boardPill, #dockGlide { transition:none; } }
   #board ol { padding-left:24px; line-height:1.9; margin:6px 0; }
-  #board .lvlbtns { margin-bottom:10px; }
-  #board .lvlbtns button { font-size:12px; padding:5px 9px; margin-right:5px; background:#222; color:#fff; border:1px solid #555; border-radius:5px; }
+  /* Tabs: one segmented control; a teal pill glides to the selected tab */
+  #board .lvlbtns { position:relative; display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:10px; padding:3px;
+    border:1px solid #444; border-radius:7px; background:#111; }
+  #boardPill { position:absolute; top:3px; bottom:3px; left:3px; width:calc((100% - 6px) / 4); border-radius:5px; background:#2de0c0;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+  #board .lvlbtns button { position:relative; z-index:1; font-size:14px; padding:7px 10px; border:0; background:none; color:#ccc; transition:color .25s; }
+  #board .lvlbtns button:hover { color:#fff; }
+  #board .lvlbtns button.active { color:#04110e; font-weight:bold; }
+  #board .lvlbtns button:focus-visible { outline-offset:-3px; }
+  /* Rows: rank, name, time and button each in their own column */
+  #board ol.bd-rows { list-style:none; padding:0; }
+  .bd-rows li { display:grid; grid-template-columns:2.2em minmax(0,1fr) auto auto; align-items:center; gap:10px; }
+  .bd-pos { color:#888; text-align:right; }
+  .bd-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bd-time { color:#2de0c0; text-align:right; font-variant-numeric:tabular-nums; }
   #board .close { margin-top:8px; background:#0f2a26; color:#2de0c0; border:1px solid #2de0c0; border-radius:6px; padding:7px 14px; }
-  .racebtn { font-size:11px; padding:2px 7px; margin-left:6px; background:#222; color:#9fe; border:1px solid #9fe; border-radius:4px; }
-  .weekTable { width:100%; border-collapse:collapse; font-size:12px; }
+  .racebtn { font-size:13px; padding:3px 8px; background:#222; color:#9fe; border:1px solid #9fe; border-radius:4px; }
+  .weekTable { width:100%; border-collapse:collapse; font-size:14px; }
   .weekTable td, .weekTable th { padding:4px 6px; text-align:center; }
   #mpResultsModal { padding:28px 36px; border:2px solid #2de0c0; min-width:min(360px,calc(100vw - 20px)); text-align:center; }
   #mpResultsModal h2 { color:#2de0c0; margin-bottom:4px; }
-  #mpResultsModal .sub { color:#aaa; font-size:12px; margin-bottom:14px; }
+  #mpResultsModal .sub { color:#aaa; font-size:14px; margin-bottom:14px; }
   #mpResultsModal .head { color:#9fe; margin-bottom:6px; }
   #mpResultsModal table { width:100%; border-collapse:collapse; margin-bottom:16px; }
   #mpResultsModal td { padding:4px 8px; }
@@ -313,25 +410,33 @@
   #mpResultsModal .winner { font-size:20px; color:#2de0c0; margin-bottom:16px; }
   #mpResultsModal button { font-size:14px; padding:10px 20px; margin:4px; border-radius:8px; border:2px solid #555; background:#222; color:#fff; }
   #mpResultsModal button.primary { font-size:16px; border-color:#2de0c0; background:#0f2a26; color:#2de0c0; }
-  #nameModal { position:absolute; inset:0; display:none; background:rgba(0,0,0,0.7); z-index:200; align-items:center; justify-content:center; }
-  #nameModal > div { background:#111; border:2px solid #2de0c0; border-radius:12px; padding:32px; width:min(320px,calc(100vw - 20px)); text-align:center; }
-  #nameModal p { color:#2de0c0; font-size:18px; margin-bottom:16px; }
-  #nameModal input { font-family:monospace; font-size:18px; padding:10px 14px; border-radius:6px; border:1px solid #555; background:#0a0a0a; color:#fff; width:100%; text-align:center; }
-  #nameModal button { margin-top:12px; font-size:16px; padding:10px 24px; border-radius:6px; border:2px solid #2de0c0; background:#0f2a26; color:#2de0c0; width:100%; }
-  #nameModal #nameModalCancel { font-size:14px; border:1px solid #555; background:none; color:#aaa; }
+  #nameModal { position:absolute; inset:0; display:none; z-index:200; align-items:center; justify-content:center; padding:20px;
+    background:rgba(3,5,6,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); --teal:#2de0c0; --line:rgba(255,255,255,.14);
+    font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif; animation:mpFade .22s ease-out both; }
+  #nameModal button { font-family:inherit; }
+  .nm-card { display:flex; flex-direction:column; align-items:stretch; gap:14px; width:min(360px,100%); padding:28px; border:1px solid var(--line);
+    border-radius:12px; background:#0b0e10; box-shadow:0 30px 80px -30px #000; text-align:center;
+    animation:mpPop .42s cubic-bezier(.2,.8,.2,1) both; }
+  #nameModalInput { height:58px; padding:0 16px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.03); color:#fff;
+    font-family:inherit; font-size:28px; font-weight:700; letter-spacing:1px; text-align:center; outline:none; transition:border-color .2s, background .2s; }
+  #nameModalInput:focus { border-color:var(--teal); background:rgba(45,224,192,.05); }
+  #nameModalInput::placeholder { color:rgba(255,255,255,.18); }
+  .nm-cancel { position:static; align-self:center; }
+  #nameModal.closing { animation:mpFadeOut .18s ease-in both; }
+  #nameModal.closing .nm-card { animation:mpPopOut .18s ease-in both; }
 
   /* ── Touch devices: bottom-left belongs to the joystick, so all buttons go behind one button under the minimap ── */
   @media (pointer: coarse), (max-width: 700px) {
-    .tower { width:176px; font-size:11px; }
+    .tower { width:184px; font-size:12px; }
     #mpTimer { font-size:26px; }
     #minimap { width:104px; height:104px; }
     /* no room for the sector list: the timing boxes move to the top-left and carry everything */
     #info { display:none !important; }
     #centerHud { left:10px; transform:none; flex-direction:column; gap:4px; }
     .qbox { min-width:0; }
-    .qhead { padding:3px 8px; } .qname { font-size:12px; } .qbadge { font-size:11px; }
+    .qhead { padding:3px 8px; } .qname { font-size:13px; } .qbadge { font-size:12px; }
     .qbody { padding:4px 8px; gap:8px; }
-    #timer { font-size:22px; min-width:70px; } #qRivalTime { font-size:13px; } .qrival { padding-left:8px; font-size:9px; }
+    #timer { font-size:22px; min-width:70px; } #qRivalTime { font-size:13px; } .qrival { padding-left:8px; font-size:12px; }
     #qStrip span { height:8px; font-size:0; min-width:5px; }
     #qGap .qhead { display:none; } #qGapVal { font-size:16px; }
     #bottomBar { position:fixed; left:auto; right:10px; top:124px; bottom:auto; transform:none; padding:0; background:none; border:0; }
@@ -340,7 +445,10 @@
     body.menu-open #barPanel { display:flex; }
     #barMain { flex-wrap:wrap; }
     #barMain button { flex:1 1 80px; }
-    #btn-hard { margin-right:0; }
+    #btn-hard, #btn-menu { margin-right:0; }
+    #btn-hard::after, #btn-menu::after { display:none; }
+    #menuToggle { background:rgba(8,10,12,.84) !important; border:1px solid rgba(255,255,255,.14) !important; }
+    #barPanel { background:rgba(8,10,12,.94); border-color:rgba(255,255,255,.14); border-radius:12px; }
     #controls, body.menu-open #controls { position:static; display:flex; flex-direction:row; flex-wrap:wrap; width:auto; padding:0; background:none; border:0; }
     #controls button { flex:1 1 120px; }
     #win { top:auto; bottom:10px; }
@@ -374,7 +482,7 @@
       <button class="hm-item" style="--i:1" data-act="multi" data-desc="Race friends in real time. 3 rounds, most points wins">Multiplayer</button>
       <button class="hm-item" style="--i:2" data-act="board" data-desc="Today's fastest rats, and this week's podiums">Leaderboard</button>
       <button class="hm-item" style="--i:3" data-act="how" data-desc="Controls and rules">How to play</button>
-      <button class="hm-item" style="--i:4" data-act="settings" data-desc="Night mode, minimap, ghost, sectors">Settings</button>
+      <button class="hm-item" style="--i:4" data-act="settings" data-desc="Minimap, ghost, sectors">Settings</button>
     </div>
   </nav>
 
@@ -396,12 +504,19 @@
       <h4>Racing</h4>
       <ul>
         <li>Your best run comes back as a ghost to beat</li>
-        <li>Sectors turn green for a personal best, purple for the day's best</li>
+      </ul>
+      <h4>Sectors</h4>
+      <p class="hm-sectors">Each cheese ends a sector, and the last one ends at the gate. Like F1 timing:</p>
+      <ul class="hm-sectors">
+        <li><span class="hm-dot" style="background:#b06cff"></span>Purple: fastest of anyone today</li>
+        <li><span class="hm-dot" style="background:#35d06b"></span>Green: faster than your best run</li>
+        <li><span class="hm-dot" style="background:#ffcc00"></span>Yellow: slower than your best run</li>
       </ul>
     </section>
     <section data-panel="settings">
       <h3>Settings</h3>
-      <button class="hm-toggle" data-set="night">Night mode<span class="hm-switch"></span></button>
+      <!-- Night mode is off for now (see solo.js BUTTONS). -->
+      <!-- <button class="hm-toggle" data-set="night">Night mode<span class="hm-switch"></span></button> -->
       <button class="hm-toggle" data-set="minimap">Minimap<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="ghost">Ghost<span class="hm-switch"></span></button>
       <button class="hm-toggle" data-set="splits">Sector times<span class="hm-switch"></span></button>
@@ -427,37 +542,43 @@
   </div>
 </div>
 
-<div id="mpScreen" class="screen">
-  <h2>Multiplayer</h2>
-  <div class="mpRules">
-    3 rounds, most points wins. Faster rats score more<br>
-    One cheese is hidden off the main route<br>
-    Grab it to slow everyone else (and bank bonus points)
+<div id="mpScreen" class="screen mp">
+  <button id="mpBack" class="mp-back">← Back</button>
+  <h2 class="mp-title" style="--i:0">Multi<em>player</em></h2>
+
+  <div class="mp-join" style="--i:1">
+    <label for="roomCodeInput" class="mp-label" id="mpCodeLabel">Have a code?</label>
+    <div class="mp-boxes" id="mpBoxes">
+      <span class="mp-box" style="--b:0"></span><span class="mp-box" style="--b:1"></span><span class="mp-box" style="--b:2"></span><span class="mp-box" style="--b:3"></span>
+      <input id="roomCodeInput" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+    </div>
+    <div class="mp-slot">
+      <button id="btnJoinRoom" class="mp-primary" hidden>Join</button>
+      <div id="mpError" role="alert"></div>
+    </div>
   </div>
-  <div class="mpBox">
-    <label>Create a new room</label>
-    <button id="btnCreateRoom">Create Room</button>
-    <div class="mpOrDiv">or</div>
-    <label for="roomCodeInput">Join with room code</label>
-    <input id="roomCodeInput" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
-    <button id="btnJoinRoom">Join Room</button>
-    <div id="mpError"></div>
-  </div>
-  <button id="mpBack" class="ghostBtn">← Back</button>
+
+  <div class="mp-or" aria-hidden="true" style="--i:2"><span></span>or<span></span></div>
+  <button id="btnCreateRoom" class="mp-primary" style="--i:3">Create a room</button>
+
+  <p class="mp-rules" style="--i:4">3 rounds, most points wins<span class="hm-sep"></span>Grab the hidden cheese to slow everyone else</p>
 </div>
 
-<div id="lobbyScreen" class="screen">
-  <h2>Room Code</h2>
-  <div id="roomCodeDisplay">----</div>
-  <div id="lobbyPlayers"><h3>Players</h3><ul id="playerList"></ul></div>
-  <div id="mpLevelSelect">
+<div id="lobbyScreen" class="screen mp">
+  <button id="lobbyBack" class="mp-back">← Leave room</button>
+  <div class="mp-label" style="--i:0">Room code</div>
+  <div class="mp-boxes mp-lit" id="roomCodeDisplay" aria-live="polite" style="--i:1"></div>
+  <div class="mp-card" style="--i:2">
+    <div class="mp-cardhead"><span>Players</span><span id="playerCount"></span></div>
+    <ul id="playerList"></ul>
+  </div>
+  <div id="mpLevelSelect" class="mp-seg" style="--i:3">
     <button data-lvl="easy">Easy</button>
     <button data-lvl="medium">Medium</button>
     <button data-lvl="hard">Hard</button>
   </div>
-  <button id="startGameBtn">▶ Start Game</button>
-  <div id="waitingMsg">Waiting for host to start…</div>
-  <button id="lobbyBack" class="ghostBtn">← Leave Room</button>
+  <button id="startGameBtn" class="mp-primary" style="--i:4">Start game</button>
+  <div id="waitingMsg" style="--i:4">Waiting for the host to start…</div>
 </div>
 
 <div id="gameScreen">
@@ -496,7 +617,7 @@
     </div>
     <button id="menuToggle">More</button>
   </div>
-  <div id="win">
+  <div id="win" role="region" aria-label="Run finished" aria-live="polite">
     <div id="winHead"><span>FINISHED</span><span id="winTime"></span></div>
     <div id="winRows"></div>
     <div id="winForm">
@@ -507,9 +628,10 @@
     <div id="saveMsg"></div>
     <div class="savePrivacy">Your name and time are shown publicly on today's leaderboard.</div>
   </div>
-  <div id="board" class="modal">
-    <h3>🏆 Leaderboard</h3>
+  <div id="board" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <div class="boardHead"><h3 id="boardTitle">🏆 Leaderboard</h3><span id="boardSub"></span></div>
     <div class="lvlbtns">
+      <span id="boardPill" aria-hidden="true"></span>
       <button data-lvl="easy">Easy</button>
       <button data-lvl="medium">Medium</button>
       <button data-lvl="hard">Hard</button>
@@ -518,16 +640,16 @@
     <div id="boardList"></div>
     <button class="close" id="boardClose">Close</button>
   </div>
-  <div id="mpResultsModal" class="modal"><div id="mpResultsList"></div></div>
+  <div id="mpResultsModal" class="modal" role="dialog" aria-modal="true" aria-label="Round results"><div id="mpResultsList"></div></div>
   <div id="loading">Loading scene…</div>
 </div>
 
-<div id="nameModal">
-  <div>
-    <p>Your good name</p>
-    <input id="nameModalInput" maxlength="14" autocomplete="off">
-    <button id="nameModalBtn">Let's go</button>
-    <button id="nameModalCancel">Cancel</button>
+<div id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+  <div class="nm-card">
+    <p class="mp-label" id="nameModalTitle">Your good name</p>
+    <input id="nameModalInput" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Remy">
+    <button id="nameModalBtn" class="mp-primary">Let's go</button>
+    <button id="nameModalCancel" class="mp-back nm-cancel">Cancel</button>
   </div>
 </div>
 
@@ -595,11 +717,29 @@ initMultiFirebase(fbApp);
 
 const $ = (id) => document.getElementById(id);
 const screens = { start: $('startScreen'), mp: $('mpScreen'), lobby: $('lobbyScreen'), game: $('gameScreen') };
+/** Replay a screen's entrance (pieces rise in one after another). */
+function playIn(el) {
+  el.classList.remove('entering', 'leaving');
+  void el.offsetWidth;                                     // restart the animation
+  el.classList.add('entering');
+  clearTimeout(el._in);
+  el._in = setTimeout(() => el.classList.remove('entering'), 1400);
+}
+/** Let the current screen's pieces lift away before the next one shows. */
+function playOut(el, ms = 260) {
+  el.classList.remove('entering');
+  el.classList.add('leaving');
+  return new Promise((r) => setTimeout(() => { el.classList.remove('leaving'); r(); }, ms));
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 function showScreen(name) {
   const home = name === 'start';                           // the menu sits on top of the live scene
   for (const [key, el] of Object.entries(screens)) {
     const on = key === name || (home && key === 'game');
+    const was = el.style.display;
     el.style.display = !on ? 'none' : key === 'game' ? 'block' : 'flex';
+    if (on && was === 'none' && el.classList.contains('mp')) playIn(el);
   }
   document.body.classList.remove('menu-open');
   document.body.classList.toggle('home', home);
@@ -682,7 +822,7 @@ const HOME_ACTIONS = {
     if (open && byKey) select(hmLevels.querySelector('.hm-item'), true);
   },
   level(b)   { playSolo(b.dataset.lvl); },
-  multi()    { closePanel(); $('mpError').textContent = ''; showScreen('mp'); },
+  multi()    { closePanel(); resetCode(); showScreen('mp'); },
   board()    { closePanel(); openBoard(); },
   how()      { openPanel('how'); },
   settings() { openPanel('settings'); },
@@ -715,7 +855,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 const SETTINGS = {
-  night:   [() => settings.night,   (v) => setNight(v)],
+  // night:   [() => settings.night,   (v) => setNight(v)],   // night mode is off for now
   minimap: [() => settings.minimap, (v) => setMinimap(v)],
   ghost:   [() => soloPrefs.ghost,  (v) => { soloPrefs.ghost = v; }],
   splits:  [() => soloPrefs.splits, (v) => { soloPrefs.splits = v; }],
@@ -760,22 +900,88 @@ $('menuToggle').onclick = () => document.body.classList.toggle('menu-open');
 screens.game.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'CANVAS') document.body.classList.remove('menu-open'); });
 
 // ── Multiplayer lobby ──
-async function openRoom(action) {
+const codeInput = $('roomCodeInput');
+const codeBoxes = [...$('mpBoxes').querySelectorAll('.mp-box')];
+const SHOW_CODE_MS = 900;                                  // a new room's code shows in the boxes before the lobby opens
+
+/** Paint the four boxes from the input (or a code being shown). */
+let painted = '';
+function paintCode(shown = codeInput.value, made = false) {
+  const focused = document.activeElement === codeInput && !made;
+  codeBoxes.forEach((b, i) => {
+    const ch = shown[i] || '';
+    if (ch !== painted[i] || made) {                       // only a changed letter drops in
+      b.textContent = '';
+      if (ch) { const s = document.createElement('span'); s.className = 'mp-ch'; s.style.setProperty('--b', made ? i : 0); s.textContent = ch; b.append(s); }
+    }
+    b.classList.toggle('cur', focused && i === shown.length);
+  });
+  const boxes = $('mpBoxes');
+  const full = shown.length === 4;
+  if (full && painted.length !== 4) { boxes.classList.remove('glow'); void boxes.offsetWidth; boxes.classList.add('glow'); }
+  if (!full) boxes.classList.remove('glow');
+  boxes.classList.toggle('full', full);
+  painted = shown;
+  $('mpCodeLabel').textContent = made ? 'Your code' : 'Have a code?';
+  $('mpCodeLabel').classList.toggle('on', made);
+  const join = $('btnJoinRoom');
+  const showJoin = !made && full;
+  if (showJoin && join.hidden) { join.classList.remove('mp-go'); void join.offsetWidth; join.classList.add('mp-go'); }
+  join.hidden = !showJoin;
+  join.textContent = `Join ${shown}`;
+}
+function resetCode() { codeInput.value = ''; codeInput.disabled = false; $('mpError').textContent = ''; painted = ''; paintCode(); }
+codeInput.addEventListener('input', () => {
+  codeInput.value = codeInput.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '').slice(0, 4);
+  $('mpError').textContent = '';
+  paintCode();
+});
+codeInput.addEventListener('focus', () => paintCode());
+codeInput.addEventListener('blur', () => paintCode());
+
+function showLobbyCode(code) {
+  const el = $('roomCodeDisplay');
+  el.replaceChildren(...[...code].map((ch, i) => {
+    const b = document.createElement('span');
+    b.className = 'mp-box';
+    b.style.setProperty('--b', i);
+    const s = document.createElement('span');
+    s.className = 'mp-ch';
+    s.style.setProperty('--b', i + 3);                     // after the boxes have flipped up
+    s.textContent = ch;
+    b.append(s);
+    return b;
+  }));
+  el.setAttribute('aria-label', `Room code ${code.split('').join(' ')}`);
+}
+
+async function openRoom(action, created = false) {
   const err = $('mpError');
   err.textContent = '';
+  seenPlayers.clear();
   try {
     const code = await action();
     if (!code) return;                                     // name prompt cancelled
-    $('roomCodeDisplay').textContent = code;
+    showLobbyCode(code);
+    codeInput.disabled = true;
+    if (created) {
+      paintCode(code, true);
+      await wait(SHOW_CODE_MS);
+    }
+    await playOut(screens.mp);
     showScreen('lobby');
+    resetCode();
   } catch (e) {
     console.error(e);
+    codeInput.disabled = false;
     err.textContent = e.message || 'Could not reach the game server.';
+    const boxes = $('mpBoxes');
+    boxes.classList.remove('shake'); void boxes.offsetWidth; boxes.classList.add('shake');
   }
 }
-$('btnCreateRoom').onclick = () => openRoom(createRoom);
+$('btnCreateRoom').onclick = () => openRoom(createRoom, true);
 $('btnJoinRoom').onclick = () => {
-  const code = $('roomCodeInput').value.trim().toUpperCase();
+  const code = codeInput.value;
   if (code.length !== 4) { $('mpError').textContent = 'Enter a 4-letter room code'; return; }
   openRoom(() => joinRoom(code));
 };
@@ -785,16 +991,22 @@ const levelButtons = [...$('mpLevelSelect').querySelectorAll('button')];
 levelButtons.forEach((b) => { b.onclick = () => setRoomLevel(b.dataset.lvl); });
 $('startGameBtn').onclick = () => startMatch();
 
+const seenPlayers = new Set();                            // reset each time a lobby opens
+
 setLobbyHandlers({
   onPlayers(list, isHost) {
     const ul = $('playerList');
     ul.textContent = '';
     for (const p of list) {
       const li = document.createElement('li');
-      li.style.color = p.color || '#fff';
-      li.textContent = p.name + (p.me ? ' (you)' : '');
+      if (!seenPlayers.has(p.pid)) { li.className = 'new'; seenPlayers.add(p.pid); }
+      const dot = document.createElement('i');
+      dot.style.background = p.color || '#fff';
+      li.append(dot, p.name);
+      if (p.me) { const tag = document.createElement('small'); tag.textContent = 'You'; li.append(tag); }
       ul.appendChild(li);
     }
+    $('playerCount').textContent = `${list.length} / 10`;
     $('startGameBtn').style.display = isHost ? 'block' : 'none';
     $('waitingMsg').style.display = isHost ? 'none' : 'block';
     levelButtons.forEach((b) => { b.disabled = !isHost; });

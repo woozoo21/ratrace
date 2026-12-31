@@ -18,6 +18,7 @@ import {
   getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, orderBy, limit,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { getUid } from './auth.js';
+import { holdFocus, releaseFocus } from './dialog.js';
 
 let db;
 export function initSoloFirebase(fbApp) { db = getFirestore(fbApp); }
@@ -156,7 +157,7 @@ function setLevel(key) {
   bot = botOn ? botPlan(key) : null;                       // the bot stays on across restarts and levels
   if (!rival) notice = '';
   initSplits(cheeseCells.length);
-  show('board', false);
+  setBoard(false);
   restart();
   syncButtons();
   // Purple sectors need today's leaderboard; fetch it in the background.
@@ -285,24 +286,43 @@ async function saveScore() {
 
 let boardLevel = 'easy';      // the weekly view shows the level last picked on the board
 
+const BOARD_TABS = ['easy', 'medium', 'hard', 'weekly'];
+let boardView = null, boardToken = 0;
+
+/** Show one tab of the leaderboard. The old list stays (dimmed) while the new one loads,
+ *  then the new one slides in from the side of the tab you moved to. */
 async function renderBoard(view) {
   if (view !== 'weekly') boardLevel = view;
-  const list = $('boardList');
-  list.innerHTML = '<p style="color:#aaa">Loading…</p>';
+  const list = $('boardList'), token = ++boardToken;
+  const step = boardView === null || boardView === view ? '' : BOARD_TABS.indexOf(view) > BOARD_TABS.indexOf(boardView) ? 'fwd' : 'back';
+  boardView = view;
+  $('board').querySelectorAll('.lvlbtns button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.lvl === view);
+    b.setAttribute('aria-pressed', b.dataset.lvl === view);
+  });
+  $('boardPill').style.transform = `translateX(${BOARD_TABS.indexOf(view) * 100}%)`;
+  $('boardSub').textContent = view === 'weekly' ? `Top 3 each day on ${LEVELS[boardLevel].label}` : "Today's top 10";
+  if (!list.children.length) list.innerHTML = '<p style="color:#aaa">Loading…</p>';
+  list.classList.add('loading');
+  let html, rows;
   try {
-    if (view === 'weekly') list.innerHTML = await weeklyHtml();
-    else renderDaily(list, view, await loadBoard(view, true));
+    if (view === 'weekly') html = await weeklyHtml();
+    else rows = await loadBoard(view, true);
   } catch (e) {
     console.error(e);
-    list.innerHTML = '<p style="color:#f66">Could not load the leaderboard.</p>';
+    html = '<p style="color:#f66">Could not load the leaderboard.</p>';
   }
+  if (token !== boardToken) return;                        // a newer tab was picked meanwhile
+  list.classList.remove('loading', 'step-fwd', 'step-back');
+  if (rows) renderDaily(list, view, rows); else list.innerHTML = html;
+  if (step) { void list.offsetWidth; list.classList.add(`step-${step}`); }
 }
 
 function renderDaily(list, lvl, rows) {
-  const label = LEVELS[lvl].label;
-  if (!rows.length) { list.innerHTML = `<p>No times yet for <b>${label}</b> today. Be the first!</p>`; return; }
-  list.innerHTML = `<p style="color:#9fe">${label}: today's top 10</p><ol>` + rows.map((s, i) =>
-    `<li>${escapeHtml(s.name)} <span style="color:#2de0c0">${s.time.toFixed(2)}s</span> <button class="racebtn" data-i="${i}">Ghost Race</button></li>`
+  if (!rows.length) { list.innerHTML = '<p>No times yet today. Be the first!</p>'; return; }
+  list.innerHTML = '<ol class="bd-rows">' + rows.map((s, i) =>
+    `<li><span class="bd-pos">${i + 1}.</span><span class="bd-name">${escapeHtml(s.name)}</span>` +
+    `<span class="bd-time">${s.time.toFixed(2)}s</span><button class="racebtn" data-i="${i}">Ghost Race</button></li>`
   ).join('') + '</ol>';
   list.querySelectorAll('.racebtn').forEach((btn) => {
     btn.onclick = () => {
@@ -312,7 +332,7 @@ function renderDaily(list, lvl, rows) {
       ghost = { name: s.name, time: s.time, frames: s.frames || [], splits: s.splits || [] };
       ghostOn = true;
       notice = `Racing ${s.name}'s ghost`;
-      show('board', false);
+      setBoard(false);
       restart();
       syncButtons();
     };
@@ -331,7 +351,7 @@ async function weeklyHtml() {
     } catch (e) { console.error(e); }
     return { name: d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }), today: seed === TODAY, rows };
   }));
-  let html = `<p style="color:#9fe;margin-bottom:10px">This week on ${LEVELS[boardLevel].label}: top 3 each day</p><table class="weekTable"><tr><td></td>`;
+  let html = '<table class="weekTable"><tr><td></td>';
   for (const d of days) html += `<th style="color:${d.today ? '#2de0c0' : '#9fe'}">${d.name}</th>`;
   html += '</tr>';
   ['🥇', '🥈', '🥉'].forEach((medal, rank) => {
@@ -346,9 +366,17 @@ async function weeklyHtml() {
   return html + '</table>';
 }
 
+/** Open or close the leaderboard; while open, Tab stays inside it. */
+function setBoard(on) {
+  if (on && $('board').style.display !== 'block') boardView = null;   // no slide when the board first opens
+  show('board', on);
+  if (on) holdFocus($('board'));
+  else releaseFocus($('board'));
+}
+
 function toggleBoard() {
   const open = $('board').style.display === 'block';
-  show('board', !open);
+  setBoard(!open);
   if (!open) renderBoard(levelKey);
 }
 
@@ -371,6 +399,7 @@ function toggleBot() {
 const onOff = (v) => (v ? 'On' : 'Off');
 // [id, key, label(), action, main] — `main` buttons sit on the bottom bar, the rest behind "More".
 const BUTTONS = [
+  ['menu',    'escape', () => '← Menu', goMenu, true],
   ['easy',    '1', () => 'Easy',    () => setLevel('easy'),   true],
   ['medium',  '2', () => 'Medium',  () => setLevel('medium'), true],
   ['hard',    '3', () => 'Hard',    () => setLevel('hard'),   true],
@@ -380,11 +409,18 @@ const BUTTONS = [
   ['follow',  'f', () => `Follow cam: ${onOff(settings.followCam)}`, () => { settings.followCam = !settings.followCam; }],
   ['savecam', '',  () => (settings.camOffset ? 'Camera saved' : 'Save camera'),
                    () => { settings.camOffset = settings.camOffset ? null : currentCamOffset(); }],
-  ['night',   'n', () => `Night: ${onOff(settings.night)}`, () => setNight(!settings.night)],
+  // Night mode is off for now: it made runs harder while sharing the daily board. Uncomment to bring it back.
+  // ['night',   'n', () => `Night: ${onOff(settings.night)}`, () => setNight(!settings.night)],
   ['minimap', 'm', () => `Minimap: ${onOff(settings.minimap)}`, () => setMinimap(!settings.minimap)],
   ['splits',  't', () => `Sectors: ${onOff(splitsOn)}`, () => { splitsOn = !splitsOn; setSplitsVisible(splitsOn); }],
-  ['menu',    '',  () => 'Main menu', () => window.showScreen('start')],
 ];
+
+/** Esc: close whatever is open first (leaderboard, More), otherwise back to the main menu. */
+function goMenu() {
+  if ($('board').style.display === 'block') { setBoard(false); return; }
+  if (document.body.classList.contains('menu-open')) { document.body.classList.remove('menu-open'); return; }
+  window.showScreen('start');
+}
 
 function syncButtons() {
   for (const [id, key, label] of BUTTONS) {
@@ -393,27 +429,53 @@ function syncButtons() {
     b.textContent = label();
     if (key) {                                             // show the hotkey as a key cap on the button
       const cap = document.createElement('kbd');
-      cap.textContent = key.toUpperCase();
-      b.appendChild(cap);
-      b.setAttribute('aria-keyshortcuts', key.toUpperCase());
+      cap.textContent = key === 'escape' ? 'Esc' : key.toUpperCase();
+      b.prepend(cap);                                      // key first, then the label
+      b.setAttribute('aria-keyshortcuts', key === 'escape' ? 'Escape' : key.toUpperCase());
     }
     b.classList.toggle('active', id === levelKey || (id === 'ghost' && ghostOn) || (id === 'bot' && botOn));
   }
+  moveGlide();
+  requestAnimationFrame(moveGlide);                        // the dock may only just have become visible
 }
+
+/** Press the button's key cap down for a moment, so a hotkey shows which button it hit. */
+function pressKey(id) {
+  const b = $(`btn-${id}`);
+  if (!b) return;
+  b.classList.add('press');
+  setTimeout(() => b.classList.remove('press'), 140);
+}
+
+/** Slide the dock's highlight under the selected level button. */
+function moveGlide() {
+  const g = $('dockGlide'), b = $(`btn-${levelKey}`);
+  if (!g || !b || !b.offsetWidth) return;
+  g.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+  g.style.width = `${b.offsetWidth}px`;
+  g.style.height = `${b.offsetHeight}px`;
+  g.classList.add('on');
+}
+window.addEventListener('resize', () => moveGlide());
+document.fonts?.ready.then(() => moveGlide());             // button widths change once the font arrives
 
 function buildControls() {
   $('barMain').innerHTML = $('controls').innerHTML = '';
+  const glide = document.createElement('span');
+  glide.id = 'dockGlide';
+  glide.setAttribute('aria-hidden', 'true');
+  $('barMain').appendChild(glide);
   for (const [id, , , action, main] of BUTTONS) {
     const b = document.createElement('button');
     b.id = `btn-${id}`;
-    b.onclick = () => { action(); syncButtons(); document.body.classList.remove('menu-open'); b.blur(); };
+    b.onclick = () => { action(); syncButtons(); pressKey(id); document.body.classList.remove('menu-open'); b.blur(); };
     $(main ? 'barMain' : 'controls').appendChild(b);
   }
   syncButtons();
 }
 
 function bindOnce() {
-  $('boardClose').onclick = () => show('board', false);
+  $('boardClose').onclick = () => setBoard(false);
   $('board').querySelectorAll('.lvlbtns button').forEach((b) => { b.onclick = () => renderBoard(b.dataset.lvl); });
   $('saveBtn').onclick = saveScore;
   $('againBtn').onclick = () => restart();
@@ -421,7 +483,7 @@ function bindOnce() {
   window.addEventListener('keydown', (e) => {
     if (!active || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     const hit = BUTTONS.find(b => b[1] && b[1] === e.key.toLowerCase());
-    if (hit) { hit[3](); syncButtons(); }
+    if (hit) { hit[3](); syncButtons(); pressKey(hit[0]); }
   });
   ghostMesh = makeRat({ opacity: 0.35 });
   botMesh   = makeRat({ tint: '#ff4444' });
@@ -488,7 +550,7 @@ export async function topRunToday() {
 /** Open the leaderboard without a run in progress (home menu). The engine must already be up. */
 export function openBoard(lvl = levelKey) {
   if (!built) { built = true; bindOnce(); }
-  show('board', true);
+  setBoard(true);
   renderBoard(lvl);
 }
 
