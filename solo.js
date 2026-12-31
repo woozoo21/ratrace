@@ -8,7 +8,7 @@ import {
   scene, player, settings,
 } from './engine.js';
 import {
-  dateSeed, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName,
+  dateSeed, levelSeed, GHOST_PREFIX, generateMaze, soloCheeseCells, sampleRun, escapeHtml, cleanName, isRudeName, store,
 } from './core.js';
 import { planBotRun } from './bot.js';
 import {
@@ -17,20 +17,21 @@ import {
 import {
   getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, orderBy, limit,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import { getUid } from './auth.js';
 
 let db;
 export function initSoloFirebase(fbApp) { db = getFirestore(fbApp); }
 
 // ── Daily mazes ──────────────────────────────────────────────
-const TODAY  = dateSeed();
-const MONDAY = (() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; })();
+// Fixed at page load: a tab left open past UTC midnight stays on the day it started.
+export const TODAY = dateSeed();
+const MONDAY = (() => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d; })();
 const LEVELS = {
-  easy:   { label: 'Easy',   par: 20, seed: TODAY,     cheese: 7,  spread: false },
-  medium: { label: 'Medium', par: 35, seed: TODAY + 1, cheese: 14, spread: false },
-  hard:   { label: 'Hard',   par: 55, seed: TODAY + 2, cheese: 14, spread: true  },
+  easy:   { label: 'Easy',   par: 20, seed: levelSeed(TODAY, 'easy'), cheese: 7,  spread: false },
+  medium: { label: 'Medium', par: 35, seed: levelSeed(TODAY, 'medium'), cheese: 14, spread: false },
+  hard:   { label: 'Hard',   par: 55, seed: levelSeed(TODAY, 'hard'), cheese: 14, spread: true  },
 };
 const MAZE_CELLS    = 6;
-const GHOST_PREFIX  = 'ratrace_ghost_v2_';
 const NAME_KEY      = 'ratrace_username';
 const RECORD_EVERY  = 3;      // physics ticks between recorded frames (20 Hz)
 const BOARD_TTL_MS  = 30000;
@@ -61,13 +62,12 @@ const ghostKey = (lvl) => `${GHOST_PREFIX}${TODAY}_${lvl}`;
 
 function loadBest(lvl) {
   try {
-    const data = JSON.parse(localStorage.getItem(ghostKey(lvl)));
+    const data = JSON.parse(store.get(ghostKey(lvl)));
     return data && data.frames ? { time: data.time, frames: data.frames, splits: data.splits || [] } : null;
   } catch { return null; }
 }
 function saveBest(lvl, run) {
-  try { localStorage.setItem(ghostKey(lvl), JSON.stringify(run)); }
-  catch (e) { console.warn('Could not save ghost', e); }
+  if (!store.set(ghostKey(lvl), JSON.stringify(run))) console.warn('Could not save ghost to storage; it lasts until reload');
 }
 
 // ── HUD ──────────────────────────────────────────────────────
@@ -123,7 +123,10 @@ function showLastSector(info) {
 
 // ── Race lifecycle ───────────────────────────────────────────
 function showPar() {
-  $('level').textContent = `${LEVELS[levelKey].label} · Daily`;
+  const sep = document.createElement('span');
+  sep.className = 'hm-sep';
+  sep.setAttribute('aria-hidden', 'true');
+  $('level').replaceChildren(LEVELS[levelKey].label, sep, 'Daily');
   $('parLabel').textContent = `Par ${par}s`;
   $('qLevel').textContent = LEVELS[levelKey].label;
   updateSideHud();
@@ -203,7 +206,7 @@ function finish() {
   if (newBest) rows += '<div class="cmp note">New best time. Ghost updated</div>';
   $('winTime').textContent = raceTime.toFixed(2);
   $('winRows').innerHTML = rows;
-  $('nameInput').value = localStorage.getItem(NAME_KEY) || '';
+  $('nameInput').value = store.get(NAME_KEY) || '';
   $('saveBtn').disabled = false;
   $('saveMsg').textContent = '';
   show('win', true, 'flex');
@@ -233,13 +236,15 @@ function bestSectors(rows) {
   return out;
 }
 
-/** @returns 'saved' | 'kept' (an equal or better time was already on the board) */
+/** @returns 'saved' | 'kept' (an equal or better time was already on the board) | 'taken' (someone else's name) */
 async function submitScore(name, run, lvl) {
+  const uid = await getUid();
   const ref = doc(db, 'scores', scoreId(lvl, name));
   const existing = await getDoc(ref);
+  if (existing.exists() && existing.data().uid !== uid) return 'taken';
   if (existing.exists() && existing.data().time <= run.time) return 'kept';
   const frames = run.frames.filter((_, i) => i % 2 === 0 || i === run.frames.length - 1);
-  await setDoc(ref, { name, time: run.time, lvl, date: TODAY, frames, splits: run.splits });
+  await setDoc(ref, { name, time: run.time, lvl, date: TODAY, frames, splits: run.splits, uid });
   delete boards[lvl];
   return 'saved';
 }
@@ -249,9 +254,10 @@ async function saveScore() {
   if (!run) return;
   const name = cleanName($('nameInput').value);
   const say = (msg) => { $('saveMsg').textContent = msg; };
+  if (isRudeName(name)) { say('❌ Please pick a different name.'); return; }
   $('saveBtn').disabled = true;
   try {
-    if (name !== localStorage.getItem(NAME_KEY)) {
+    if (name !== store.get(NAME_KEY)) {
       say('Checking name…');
       if ((await getDoc(doc(db, 'scores', scoreId(lvl, name)))).exists()) {
         say('❌ Name already taken today. Choose another.');
@@ -259,10 +265,15 @@ async function saveScore() {
         return;
       }
     }
-    localStorage.setItem(NAME_KEY, name);
+    store.set(NAME_KEY, name);
     $('nameInput').value = name;
     say('Saving…');
     const result = await submitScore(name, run, lvl);
+    if (result === 'taken') {
+      say('❌ Name already taken today. Choose another.');
+      $('saveBtn').disabled = false;
+      return;
+    }
     say(result === 'saved' ? 'Saved. Open the leaderboard to see standings.'
                            : 'Your earlier time today is still your best.');
   } catch (e) {
@@ -272,7 +283,10 @@ async function saveScore() {
   }
 }
 
+let boardLevel = 'easy';      // the weekly view shows the level last picked on the board
+
 async function renderBoard(view) {
+  if (view !== 'weekly') boardLevel = view;
   const list = $('boardList');
   list.innerHTML = '<p style="color:#aaa">Loading…</p>';
   try {
@@ -307,16 +321,17 @@ function renderDaily(list, lvl, rows) {
 
 async function weeklyHtml() {
   const days = await Promise.all(Array.from({ length: 7 }, async (_, i) => {
-    const d = new Date(MONDAY); d.setDate(MONDAY.getDate() + i);
+    const d = new Date(MONDAY); d.setUTCDate(MONDAY.getUTCDate() + i);
     const seed = dateSeed(d);
     let rows = [];
     try {
-      const snap = await getDocs(query(collection(db, 'scores'), where('date', '==', seed), orderBy('time'), limit(3)));
+      const snap = await getDocs(query(collection(db, 'scores'),
+        where('lvl', '==', boardLevel), where('date', '==', seed), orderBy('time'), limit(3)));
       rows = snap.docs.map(x => x.data());
     } catch (e) { console.error(e); }
-    return { name: d.toLocaleDateString(undefined, { weekday: 'short' }), today: seed === TODAY, rows };
+    return { name: d.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }), today: seed === TODAY, rows };
   }));
-  let html = '<p style="color:#9fe;margin-bottom:10px">This week: top 3 each day</p><table class="weekTable"><tr><td></td>';
+  let html = `<p style="color:#9fe;margin-bottom:10px">This week on ${LEVELS[boardLevel].label}: top 3 each day</p><table class="weekTable"><tr><td></td>`;
   for (const d of days) html += `<th style="color:${d.today ? '#2de0c0' : '#9fe'}">${d.name}</th>`;
   html += '</tr>';
   ['🥇', '🥈', '🥉'].forEach((medal, rank) => {
@@ -324,7 +339,7 @@ async function weeklyHtml() {
     for (const d of days) {
       const e = d.rows[rank];
       html += '<td>' + (e ? `${escapeHtml(e.name)}<br><span style="color:#2de0c0;font-size:11px">${e.time.toFixed(2)}s</span>`
-                          : '<span style="color:#555">·</span>') + '</td>';
+                          : '<span style="color:#555">–</span>') + '</td>';
     }
     html += '</tr>';
   });
@@ -423,7 +438,7 @@ function bindOnce() {
 
 // ── Loop ─────────────────────────────────────────────────────
 function fixedStep(dt) {
-  stepPlayer(dt);
+  if (!finished) stepPlayer(dt);                          // the rat stays put once the run is over
   if (!started && Math.abs(player.speed) > 0.5) started = true;
   if (!started || finished) return;
 

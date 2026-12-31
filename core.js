@@ -27,9 +27,33 @@ export function makeRNG(seed) {
   };
 }
 
-/** Local calendar day as YYYYMMDD — the daily maze seed. */
+/** Seed for one level of one day. Hashing date + level keeps neighbouring days
+ *  and levels independent (plain YYYYMMDD + n made today's Medium tomorrow's Easy). */
+export function levelSeed(ymd, lvl) {
+  let h = 0x811C9DC5;
+  for (const ch of `ratrace:${ymd}:${lvl}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+  return Math.floor(makeRNG(h)() * 4294967296) >>> 0;
+}
+
+/** localStorage that never throws. Inside an iframe (itch.io) or a locked-down
+ *  browser storage can be blocked; values then last only for this page load. */
+const memoryStore = new Map();
+export const store = {
+  get(k) {
+    try { return globalThis.localStorage.getItem(k); } catch { return memoryStore.has(k) ? memoryStore.get(k) : null; }
+  },
+  set(k, v) {
+    memoryStore.set(k, String(v));
+    try { globalThis.localStorage.setItem(k, String(v)); return true; } catch { return false; }
+  },
+};
+
+/** localStorage prefix for saved ghosts; bump when daily mazes change. */
+export const GHOST_PREFIX = 'ratrace_ghost_v3_';
+
+/** UTC calendar day as YYYYMMDD, so everyone gets the same daily maze at the same moment. */
 export function dateSeed(d = new Date()) {
-  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 }
 
 // ── Maze ─────────────────────────────────────────────────────
@@ -250,4 +274,19 @@ const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'
 /** Player names come from other people — never put them in innerHTML unescaped. */
 export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
 /** Trimmed display name that is also safe as a database key. */
-export const cleanName = (s) => String(s || '').replace(/[\/\\.#$\[\]\x00-\x1f]/g, '').trim().slice(0, 14) || 'Anon';
+// Names show on the public board and to other players. This only stops the obvious.
+// INSIDE words are blocked anywhere in the name; WORDS only as a whole word
+// (so Dickens, Hancock and Scunthorpe still get through).
+const INSIDE = ['fuck', 'shit', 'nigg', 'fagg', 'faggot', 'retard', 'whore', 'hitler', 'tranny', 'pussy', 'bitch'];
+const WORDS = ['cunt', 'dick', 'cock', 'slut', 'rape', 'nazi', 'kike', 'chink', 'spic', 'penis', 'vagina', 'porn', 'twat', 'wank', 'fag'];
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g' };
+const squash = (t) => t.replace(/(.)\1+/g, '$1');                           // fuuuck → fuck
+export function isRudeName(name) {
+  const words = String(name).toLowerCase().replace(/[0-9]/g, (d) => LEET[d] || '').split(/[^a-z]+/).filter(Boolean);
+  const flat = words.join('');
+  if (INSIDE.some((w) => flat.includes(w) || squash(flat).includes(squash(w)))) return true;
+  return words.some((t) => WORDS.some((w) => t === w || t === w + 's' || squash(t) === squash(w)));
+}
+
+/** Letters, digits, space, _ and - only (the database rules allow nothing else). */
+export const cleanName = (s) => String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Anon';

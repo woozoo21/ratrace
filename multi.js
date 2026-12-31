@@ -16,10 +16,11 @@ import {
   initEngine, startLoop, stopLoop, setMaze, setCheeses, removeCheese, cheeses, touchedCheese, atGate,
   setGateOpen, stepPlayer, makeRat, disposeRat, player, scene, minimapDots,
 } from './engine.js';
-import { generateMaze, braidMaze, multiCheeseCell, bfs, rowOf, colOf, wrapAngle, escapeHtml, cleanName } from './core.js';
+import { generateMaze, braidMaze, multiCheeseCell, bfs, rowOf, colOf, wrapAngle, escapeHtml, cleanName, isRudeName, store } from './core.js';
 import {
   getDatabase, ref, get, set, update, remove, onValue, onDisconnect, runTransaction, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+import { getUid } from './auth.js';
 
 const COLORS = ['#ff4444', '#44aaff', '#ff44ff', '#ffaa00', '#00ffaa', '#ff8844', '#44ffff', '#ffff44', '#aa44ff', '#44ff44'];
 const LEVELS = {
@@ -37,7 +38,9 @@ const NAME_KEY     = 'ratrace_username';
 
 // ── State ────────────────────────────────────────────────────
 let rtdb, serverOffset = 0, clockSynced = false, connected = false;
-const me = { id: null, name: 'Anon', color: COLORS[0], joinedAt: 0 };
+// id is per tab (two tabs in one browser share a uid but are separate players);
+// uid is the anonymous sign-in the rules check ownership against.
+const me = { id: null, uid: null, name: 'Anon', color: COLORS[0], joinedAt: 0 };
 let room = null;              // room code while in a room
 let hostId = null, level = 'easy';
 let players = {};             // latest snapshot of rooms/{code}/players
@@ -80,7 +83,7 @@ export function initMultiFirebase(fbApp) {
 function register() {
   onDisconnect(playerRef()).remove();
   return update(playerRef(), {
-    name: me.name, color: me.color, joinedAt: me.joinedAt,
+    uid: me.uid, name: me.name, color: me.color, joinedAt: me.joinedAt,
     x: round2(player.x), z: round2(player.z), yaw: round2(player.yaw),
     rk, finished: myFinish !== null, finishTime: myFinish || 0,
   });
@@ -120,13 +123,14 @@ const amHost = () => effectiveHost() === me.id;
 function askName() {
   return new Promise((resolve) => {
     const input = $('nameModalInput');
-    input.value = localStorage.getItem(NAME_KEY) || '';
+    input.value = store.get(NAME_KEY) || '';
     show('nameModal', true, 'flex');
     input.focus();
     const close = (name) => { show('nameModal', false); resolve(name); };
     const ok = () => {
       const name = cleanName(input.value);
-      localStorage.setItem(NAME_KEY, name);
+      if (isRudeName(name)) { input.value = ''; input.placeholder = 'Please pick a different name'; return; }
+      store.set(NAME_KEY, name);
       close(name);
     };
     $('nameModalBtn').onclick = ok;
@@ -148,6 +152,7 @@ const hasPlayers = (data) => !!data && Object.values(data.players || {}).some(p 
 export async function createRoom() {
   const name = await askName();
   if (!name) return null;
+  me.uid = await getUid();
   let code = randomCode();
   for (let tries = 0; tries < 6 && hasPlayers((await get(ref(rtdb, `rooms/${code}`))).val()); tries++) code = randomCode();
   me.id = newId(); me.name = name; me.color = COLORS[0];
@@ -161,6 +166,7 @@ export async function joinRoom(code) {
   code = code.toUpperCase();
   const name = await askName();
   if (!name) return null;
+  me.uid = await getUid();
   const data = (await get(ref(rtdb, `rooms/${code}`))).val();
   if (!hasPlayers(data)) throw new Error('Room not found!');
   const list = Object.values(data.players).filter(p => p && p.name);
@@ -198,8 +204,11 @@ export function leaveRoom() {
   unsubs.forEach(off => off()); unsubs = [];
   onDisconnect(playerRef()).cancel();
   // Last one out deletes the room; otherwise just remove ourselves.
-  if (present().some(([pid]) => pid !== me.id)) remove(playerRef());
-  else remove(roomRef());
+  // (Our record goes first: the rules only allow removing a room with no players.)
+  const others_ = present().some(([pid]) => pid !== me.id);
+  const roomPath = roomRef();
+  const gone = remove(playerRef());
+  if (!others_) gone.then(() => remove(roomPath)).catch(() => {});
   for (const pid of Object.keys(others)) dropOther(pid);
   minimapDots.length = 0;
   if (race) stopLoop();
